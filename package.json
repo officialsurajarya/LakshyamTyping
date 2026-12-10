@@ -1,29 +1,32 @@
 {
-  "name": "typemaster",
+  "name": "typemaster-client",
   "version": "1.0.0",
   "private": true,
-  "description": "TypeMaster - Advanced Bilingual (English & Hindi) Typing Academy, Gaming & AI-Powered Learning Platform",
-  "workspaces": [
-    "client",
-    "server"
-  ],
+  "type": "module",
   "scripts": {
-    "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
-    "dev:server": "npm --workspace=server run dev",
-    "dev:client": "npm --workspace=client run dev",
-    "start": "npm --workspace=server run start",
-    "build": "npm --workspace=client run build",
-    "test": "npm --workspace=server run test && npm --workspace=client run test",
-    "test:server": "npm --workspace=server run test",
-    "test:client": "npm --workspace=client run test",
-    "test:e2e": "npx playwright test",
-    "seed": "npm --workspace=server run seed",
-    "lint": "eslint \"client/src/**/*.{js,jsx}\" \"server/**/*.js\"",
-    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"server/**/*.js\""
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bootstrap": "^5.3.3",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-bootstrap": "^2.10.6",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "recharts": "^2.15.0"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "eslint": "^8.57.1",
-    "prettier": "^3.4.2"
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
   }
 }
