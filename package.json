@@ -1,0 +1,29 @@
+{
+  "name": "typemaster",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeMaster - Advanced Bilingual (English & Hindi) Typing Academy, Gaming & AI-Powered Learning Platform",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "start": "npm --workspace=server run start",
+    "build": "npm --workspace=client run build",
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "test:server": "npm --workspace=server run test",
+    "test:client": "npm --workspace=client run test",
+    "test:e2e": "npx playwright test",
+    "seed": "npm --workspace=server run seed",
+    "lint": "eslint \"client/src/**/*.{js,jsx}\" \"server/**/*.js\"",
+    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"server/**/*.js\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "eslint": "^8.57.1",
+    "prettier": "^3.4.2"
+  }
+}
