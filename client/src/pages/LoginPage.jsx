@@ -26,7 +26,12 @@ const LoginPage = () => {
       showToast('Welcome back to Lakshyam Typing!', 'success');
       navigate(data?.user?.role === 'admin' ? '/admin' : '/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      const msg =
+        err.response?.data?.message ||
+        (err.code === 'ECONNABORTED' || !err.response
+          ? 'Server did not respond in time. Make sure the backend server is running.'
+          : 'Login failed. Please check your credentials.');
+      setError(msg);
     } finally {
       setSubmitting(false);
     }

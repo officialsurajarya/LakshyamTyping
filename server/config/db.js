@@ -7,9 +7,26 @@ export const connectDB = async (uri) => {
   }
 
   mongoose.set('strictQuery', true);
-  const conn = await mongoose.connect(mongoUri, {
-    autoIndex: true,
-  });
+
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (!globalThis.__mongooseConnPromise) {
+    globalThis.__mongooseConnPromise = mongoose
+      .connect(mongoUri, {
+        autoIndex: true,
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+      })
+      .catch((err) => {
+        globalThis.__mongooseConnPromise = null;
+        throw err;
+      });
+  }
+
+  const conn = await globalThis.__mongooseConnPromise;
   return conn;
 };
 

@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import AppLayout from './layouts/AppLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import RouteSeo from './components/RouteSeo.jsx';
 
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
@@ -34,6 +35,7 @@ const App = () => {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <RouteSeo />
           <AppLayout>
             <Suspense fallback={<PageLoader />}>
               <Routes>

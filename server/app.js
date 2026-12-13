@@ -18,6 +18,7 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { connectDB } from './config/db.js';
 
 export const createApp = () => {
   const app = express();
@@ -36,6 +37,12 @@ export const createApp = () => {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
+  if (process.env.VERCEL_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
 
   app.use(
     cors({
@@ -73,7 +80,7 @@ export const createApp = () => {
     app.use('/api/auth/google', authLimiter);
   }
 
-  // Health check for Render & monitoring
+  // Health check for Render, Vercel & monitoring (does not block on DB)
   app.get('/api/health', (_req, res) => {
     res.json({
       success: true,
@@ -82,6 +89,18 @@ export const createApp = () => {
       timestamp: new Date().toISOString(),
     });
   });
+
+  // Ensure MongoDB is connected on serverless requests (e.g. Vercel Services)
+  if (process.env.VERCEL) {
+    app.use('/api', async (_req, _res, next) => {
+      try {
+        await connectDB();
+        next();
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   // Mount REST API routes
   app.use('/api/auth', authRoutes);
@@ -104,4 +123,4 @@ export const createApp = () => {
   return app;
 };
 
-export default createApp;
+export default createApp();

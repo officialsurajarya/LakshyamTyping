@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setThemeState] = useState(() => localStorage.getItem('tm_theme') || 'light');
+  const [theme, setThemeState] = useState(() => localStorage.getItem('tm_theme') || 'dark');
   const [typingLanguage, setTypingLanguageState] = useState(
     () => localStorage.getItem('tm_lang') || 'en'
   );
