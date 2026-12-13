@@ -1,31 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Row, Col, Card, Badge, Button, ButtonGroup, Spinner, Alert } from 'react-bootstrap';
+import { Row, Col, Card, Badge, Button, ButtonGroup } from 'react-bootstrap';
 import { CheckCircle2, Lock, PlayCircle, Clock } from 'lucide-react';
-import api from '../services/api.js';
+import { getLocalLessons } from '../data/academyLessons.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 const AcademyPage = () => {
   const { typingLanguage, setTypingLanguage } = useTheme();
-  const [lessons, setLessons] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchLessons = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const { data } = await api.get(`/lessons?language=${typingLanguage}`);
-        setLessons(data.lessons || []);
-      } catch {
-        setError('Could not load lessons from API. Ensure the backend server is running and seeded.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchLessons();
-  }, [typingLanguage]);
+  const lessons = useMemo(() => getLocalLessons(typingLanguage), [typingLanguage]);
 
   return (
     <div>
@@ -58,14 +40,7 @@ const AcademyPage = () => {
         </ButtonGroup>
       </div>
 
-      {error && <Alert variant="warning">{error}</Alert>}
-
-      {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" variant="primary" />
-        </div>
-      ) : (
-        <Row className="g-3">
+      <Row className="g-3">
           {lessons.map((lesson) => {
             const isCompleted = lesson.progress?.status === 'completed';
             const isUnlocked = lesson.unlocked || lesson.levelNumber === 1;
@@ -119,7 +94,6 @@ const AcademyPage = () => {
             );
           })}
         </Row>
-      )}
     </div>
   );
 };

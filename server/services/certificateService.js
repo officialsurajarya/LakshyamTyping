@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import PDFDocument from 'pdfkit';
+import QRCode from 'qrcode';
 import Certificate from '../models/Certificate.js';
 import UserProgress from '../models/UserProgress.js';
 import TypingResult from '../models/TypingResult.js';
@@ -117,11 +118,29 @@ export const issueVerifiedCertificate = async (user, type) => {
   return cert;
 };
 
-export const streamCertificatePDF = (cert, res) => {
+export const streamCertificatePDF = async (cert, res, origin = '') => {
+  const rawOrigin = (
+    origin ||
+    process.env.CLIENT_URL?.split(',')[0]?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://lakshyamtyping.vercel.app')
+  ).replace(/\/$/, '');
+  const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawOrigin);
+  const baseOrigin = isLocalOrigin
+    ? (process.env.PUBLIC_APP_URL || 'https://lakshyamtyping.vercel.app').replace(/\/$/, '')
+    : rawOrigin;
+  const verifyUrl = `${baseOrigin}/verify/${encodeURIComponent(cert.certificateId)}`;
+  const qrBuffer = await QRCode.toBuffer(verifyUrl, {
+    width: 150,
+    margin: 1,
+    color: { dark: '#0B1F4D', light: '#FFFFFF' },
+  });
+
   const doc = new PDFDocument({
     size: 'A4',
     layout: 'landscape',
-    margin: 40,
+    margin: 36,
   });
 
   res.setHeader('Content-Type', 'application/pdf');
@@ -135,112 +154,186 @@ export const streamCertificatePDF = (cert, res) => {
   const w = doc.page.width;
   const h = doc.page.height;
 
+  // Soft ivory background
+  doc.rect(0, 0, w, h).fill('#FFFDF8');
+
   // Outer & inner decorative borders (Navy Blue + Golden Yellow)
-  doc.rect(24, 24, w - 48, h - 48).lineWidth(4).stroke('#0B1F4D');
-  doc.rect(34, 34, w - 68, h - 68).lineWidth(1.5).stroke('#F59E0B');
+  doc.rect(22, 22, w - 44, h - 44).lineWidth(4).stroke('#0B1F4D');
+  doc.rect(32, 32, w - 64, h - 64).lineWidth(1.5).stroke('#D97706');
+
+  // Corner accents
+  const cornerLen = 18;
+  const corners = [
+    [32, 32, 1, 1],
+    [w - 32, 32, -1, 1],
+    [32, h - 32, 1, -1],
+    [w - 32, h - 32, -1, -1],
+  ];
+  for (const [cx, cy, dx, dy] of corners) {
+    doc
+      .moveTo(cx, cy + dy * cornerLen)
+      .lineTo(cx, cy)
+      .lineTo(cx + dx * cornerLen, cy)
+      .lineWidth(3)
+      .stroke('#0B1F4D');
+  }
 
   // Header brand
   doc
     .font('Helvetica-Bold')
-    .fontSize(26)
-    .fillColor('#1D4ED8')
-    .text('Lakshyam Typing', 0, 72, { align: 'center' });
+    .fontSize(22)
+    .fillColor('#0B1F4D')
+    .text('LAKSHYAM TYPING', 0, 56, { align: 'center', characterSpacing: 1.5 });
 
   doc
     .font('Helvetica')
-    .fontSize(11)
+    .fontSize(9.5)
     .fillColor('#64748B')
-    .text('BILINGUAL TYPING ACADEMY  •  TYPE FASTER • LEARN BETTER • IMPROVE TOGETHER', 0, 104, {
+    .text('BILINGUAL TYPING ACADEMY  •  TYPE FASTER • LEARN BETTER • IMPROVE TOGETHER', 0, 84, {
       align: 'center',
     });
 
   // Certificate Title
   doc
     .font('Helvetica-Bold')
-    .fontSize(34)
+    .fontSize(32)
     .fillColor('#101827')
-    .text('CERTIFICATE OF ACHIEVEMENT', 0, 148, { align: 'center' });
+    .text('CERTIFICATE OF ACHIEVEMENT', 0, 118, { align: 'center' });
+
+  doc
+    .moveTo(w / 2 - 110, 158)
+    .lineTo(w / 2 + 110, 158)
+    .lineWidth(2)
+    .stroke('#F59E0B');
 
   doc
     .font('Helvetica')
-    .fontSize(14)
+    .fontSize(12)
     .fillColor('#475569')
-    .text('This certifies that', 0, 204, { align: 'center' });
+    .text('THIS IS PROUDLY PRESENTED TO', 0, 174, { align: 'center', characterSpacing: 1 });
 
   // Recipient
   doc
     .font('Helvetica-Bold')
     .fontSize(32)
-    .fillColor('#7C3AED')
-    .text(cert.recipientName, 0, 234, { align: 'center' });
+    .fillColor('#4F46E5')
+    .text(cert.recipientName, 0, 200, { align: 'center' });
+
+  doc
+    .moveTo(w / 2 - 180, 240)
+    .lineTo(w / 2 + 180, 240)
+    .lineWidth(1)
+    .stroke('#CBD5E1');
 
   // Achievement
   doc
     .font('Helvetica-Bold')
-    .fontSize(18)
-    .fillColor('#101827')
-    .text(cert.title, 0, 286, { align: 'center' });
+    .fontSize(17)
+    .fillColor('#0F172A')
+    .text(cert.title, 0, 256, { align: 'center' });
 
   doc
     .font('Helvetica')
-    .fontSize(13)
+    .fontSize(12)
     .fillColor('#334155')
-    .text(cert.achievementText, 110, 318, { width: w - 220, align: 'center' });
+    .text(cert.achievementText, 110, 284, { width: w - 220, align: 'center' });
 
-  // Verified metrics box
-  const boxY = 378;
-  doc.roundedRect(150, boxY, w - 300, 78, 8).fillAndStroke('#F8FAFC', '#CBD5E1');
+  // Verified 4-column metrics bar
+  const boxX = 80;
+  const boxY = 332;
+  const boxW = w - 160;
+  const colW = boxW / 4;
+  doc.roundedRect(boxX, boxY, boxW, 74, 8).fillAndStroke('#F8FAFC', '#CBD5E1');
 
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(20)
-    .fillColor('#2563EB')
-    .text(`${cert.verifiedWPM} WPM`, 170, boxY + 18, { width: 160, align: 'center' });
-  doc
-    .font('Helvetica')
-    .fontSize(10)
-    .fillColor('#64748B')
-    .text('VERIFIED SPEED', 170, boxY + 46, { width: 160, align: 'center' });
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(20)
-    .fillColor('#16A34A')
-    .text(`${cert.verifiedAccuracy}%`, 340, boxY + 18, { width: 160, align: 'center' });
-  doc
-    .font('Helvetica')
-    .fontSize(10)
-    .fillColor('#64748B')
-    .text('VERIFIED ACCURACY', 340, boxY + 46, { width: 160, align: 'center' });
-
+  const trackLabel =
+    cert.language === 'hi' ? 'Hindi (Devanagari)' : cert.language === 'bilingual' ? 'English & Hindi' : 'English';
   const dateStr = new Date(cert.issuedAt).toLocaleDateString('en-US', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   });
+
+  const statsCols = [
+    { val: `${cert.verifiedWPM} WPM`, label: 'VERIFIED SPEED', color: '#2563EB' },
+    { val: `${cert.verifiedAccuracy}%`, label: 'VERIFIED ACCURACY', color: '#16A34A' },
+    { val: trackLabel, label: 'LANGUAGE TRACK', color: '#7C3AED' },
+    { val: dateStr, label: 'ISSUED DATE', color: '#0F172A' },
+  ];
+
+  statsCols.forEach((col, i) => {
+    const x = boxX + i * colW;
+    if (i > 0) {
+      doc
+        .moveTo(x, boxY + 14)
+        .lineTo(x, boxY + 60)
+        .lineWidth(0.75)
+        .stroke('#E2E8F0');
+    }
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(col.val.length > 14 ? 13 : 17)
+      .fillColor(col.color)
+      .text(col.val, x + 6, boxY + 17, { width: colW - 12, align: 'center' });
+    doc
+      .font('Helvetica')
+      .fontSize(8.5)
+      .fillColor('#64748B')
+      .text(col.label, x + 6, boxY + 46, { width: colW - 12, align: 'center' });
+  });
+
+  // Bottom verification row: ID (left), Seal (center), QR Code (right)
+  const footerY = h - 134;
+
   doc
     .font('Helvetica-Bold')
-    .fontSize(15)
-    .fillColor('#101827')
-    .text(dateStr, 510, boxY + 21, { width: 165, align: 'center' });
+    .fontSize(10.5)
+    .fillColor('#0F172A')
+    .text('Lakshyam Typing Verification Board', 56, footerY + 18);
   doc
     .font('Helvetica')
-    .fontSize(10)
-    .fillColor('#64748B')
-    .text('ISSUED DATE', 510, boxY + 46, { width: 165, align: 'center' });
-
-  // Footer
+    .fontSize(9.5)
+    .fillColor('#475569')
+    .text(`Certificate ID: ${cert.certificateId}`, 56, footerY + 36);
   doc
     .font('Helvetica')
-    .fontSize(10)
-    .fillColor('#64748B')
-    .text(`Certificate ID: ${cert.certificateId}`, 60, h - 78, { align: 'left' });
+    .fontSize(8.5)
+    .fillColor('#2563EB')
+    .text(`Verify: ${baseOrigin.replace(/^https?:\/\//, '')}/verify/${cert.certificateId}`, 56, footerY + 52, {
+      width: 310,
+    });
 
+  // Official circular seal in center
+  const sealX = w / 2;
+  const sealY = footerY + 38;
+  doc.circle(sealX, sealY, 32).lineWidth(2.5).fillAndStroke('#FEF3C7', '#D97706');
+  doc.circle(sealX, sealY, 26).lineWidth(1).stroke('#0B1F4D');
   doc
     .font('Helvetica-Bold')
-    .fontSize(11)
-    .fillColor('#101827')
-    .text('Lakshyam Typing Verification Board', w - 260, h - 78, { width: 200, align: 'right' });
+    .fontSize(8)
+    .fillColor('#0B1F4D')
+    .text('OFFICIAL', sealX - 24, sealY - 11, { width: 48, align: 'center' });
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(9)
+    .fillColor('#B45309')
+    .text('VERIFIED', sealX - 24, sealY, { width: 48, align: 'center' });
+  doc
+    .font('Helvetica')
+    .fontSize(6.5)
+    .fillColor('#475569')
+    .text('AUTHENTIC', sealX - 24, sealY + 11, { width: 48, align: 'center' });
+
+  // Scannable QR Code on bottom right
+  const qrSize = 72;
+  const qrX = w - 56 - qrSize;
+  const qrY = footerY - 2;
+  doc.rect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8).fillAndStroke('#FFFFFF', '#CBD5E1');
+  doc.image(qrBuffer, qrX, qrY, { width: qrSize, height: qrSize });
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(7.5)
+    .fillColor('#0B1F4D')
+    .text('SCAN TO VERIFY', qrX - 8, qrY + qrSize + 7, { width: qrSize + 16, align: 'center' });
 
   doc.end();
 };

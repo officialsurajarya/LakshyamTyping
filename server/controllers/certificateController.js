@@ -58,7 +58,10 @@ export const downloadCertificatePDF = async (req, res, next) => {
     if (!cert) {
       return res.status(404).json({ success: false, message: 'Certificate not found.' });
     }
-    streamCertificatePDF(cert, res);
+    const origin =
+      process.env.CLIENT_URL?.split(',')[0]?.trim() ||
+      (req.get('host') ? `${req.protocol}://${req.get('host')}` : '');
+    await streamCertificatePDF(cert, res, origin);
   } catch (err) {
     next(err);
   }

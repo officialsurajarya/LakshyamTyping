@@ -1,17 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Row, Col, Card, Badge, Button, Nav, Spinner, Alert } from 'react-bootstrap';
+import { Row, Col, Card, Badge, Button, Nav, Alert } from 'react-bootstrap';
 import { ArrowLeft, ArrowRight, CheckCircle2, Gamepad2, BookOpen, Hand, Keyboard } from 'lucide-react';
-import api from '../services/api.js';
 import TypingEngine from '../typing-engine/TypingEngine.jsx';
 import InteractiveFingerGuide from '../components/InteractiveFingerGuide.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { saveGuestLessonCompletion } from '../utils/guestStorage.js';
+import { getLocalLessonBySlug, recordLocalExerciseCompletion } from '../data/academyLessons.js';
 
 const LessonDetailPage = () => {
   const { slug } = useParams();
-  const { isAuthenticated, updateUserState } = useAuth();
   const { showToast } = useTheme();
 
   const [lesson, setLesson] = useState(null);
@@ -20,27 +17,22 @@ const LessonDetailPage = () => {
   const [lessonStep, setLessonStep] = useState(0); // 0: Objectives & Instructions, 1: Finger Placement, 2: Typing Practice, 3: Mini-Games
   const [practiceFullscreen, setPracticeFullscreen] = useState(false);
   const [completedIds, setCompletedIds] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const { data } = await api.get(`/lessons/${slug}`);
-        setLesson(data.lesson);
-        setExercises(data.exercises || []);
-        setCompletedIds((data.progress?.completedExerciseIds || []).map(String));
-        setActiveIdx(0);
-        setLessonStep(0);
-      } catch {
-        setError('Unable to load this lesson.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
+    setError('');
+    const data = getLocalLessonBySlug(slug);
+    if (!data) {
+      setLesson(null);
+      setExercises([]);
+      setError('Lesson not found.');
+      return;
+    }
+    setLesson(data.lesson);
+    setExercises(data.exercises || []);
+    setCompletedIds((data.progress?.completedExerciseIds || []).map(String));
+    setActiveIdx(0);
+    setLessonStep(0);
   }, [slug]);
 
   const enterBrowserFullscreen = () => {
@@ -123,38 +115,19 @@ const LessonDetailPage = () => {
 
   const currentExercise = exercises[activeIdx];
 
-  const handleExerciseComplete = async (metrics) => {
+  const handleExerciseComplete = (metrics) => {
     if (!lesson || !currentExercise) return;
     if (!completedIds.includes(String(currentExercise._id))) {
       setCompletedIds((prev) => [...prev, String(currentExercise._id)]);
     }
 
-    if (isAuthenticated) {
-      try {
-        const { data } = await api.post(`/lessons/${lesson._id}/complete`, {
-          exerciseId: currentExercise._id,
-          correctChars: metrics.correctChars,
-          incorrectChars: metrics.incorrectChars,
-          durationSeconds: metrics.durationSeconds,
-        });
-        if (data.user) updateUserState(data.user);
-        showToast(data.message || 'Progress saved!', data.newlyCompleted ? 'success' : 'primary');
-      } catch {
-        showToast('Completed locally (server sync failed).', 'warning');
-      }
+    const result = recordLocalExerciseCompletion(lesson.slug, currentExercise._id, metrics);
+    if (result.levelCompleted) {
+      showToast('Level completed! Next level unlocked locally.', 'success');
     } else {
-      saveGuestLessonCompletion(lesson.slug, metrics);
-      showToast('Guest progress saved locally! Register to sync.', 'info');
+      showToast(result.newlyCompleted ? 'Exercise completed! Progress saved locally.' : 'Exercise practiced!', 'success');
     }
   };
-
-  if (loading) {
-    return (
-      <div className="text-center py-5">
-        <Spinner animation="border" variant="primary" />
-      </div>
-    );
-  }
 
   if (error || !lesson) {
     return <Alert variant="danger">{error || 'Lesson not found.'}</Alert>;

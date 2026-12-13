@@ -1,18 +1,22 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Row, Col, Card, Badge, Button, Spinner } from 'react-bootstrap';
-import { Award, Download, CheckCircle2, Lock } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Row, Col, Card, Badge, Button, Spinner, Modal, Form } from 'react-bootstrap';
+import { Award, Download, CheckCircle2, Lock, Eye, QrCode, Search } from 'lucide-react';
 import api, { getCertificatePdfUrl } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import InteractiveCertificate from '../components/InteractiveCertificate.jsx';
 
 const CertificatesPage = () => {
   const { isAuthenticated } = useAuth();
   const { showToast } = useTheme();
+  const navigate = useNavigate();
   const [certs, setCerts] = useState([]);
   const [eligibility, setEligibility] = useState([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState('');
+  const [previewCert, setPreviewCert] = useState(null);
+  const [verifyId, setVerifyId] = useState('');
 
   const load = useCallback(async () => {
     if (!isAuthenticated) {
@@ -48,19 +52,46 @@ const CertificatesPage = () => {
     }
   };
 
+  const handleVerifyLookup = (e) => {
+    e.preventDefault();
+    const trimmed = verifyId.trim();
+    if (!trimmed) return;
+    navigate(`/verify/${encodeURIComponent(trimmed)}`);
+  };
+
   if (!isAuthenticated) {
     return (
-      <Card className="p-5 text-center">
-        <Award size={44} className="text-warning mx-auto mb-3" />
-        <h3>Verified Certificate Center</h3>
-        <p className="text-muted mb-3">
-          Sign in to earn tamper-resistant downloadable PDF certificates verified against your
-          actual Typing Academy completions and speed milestones.
-        </p>
-        <div>
-          <Button as={Link} to="/login" variant="primary">Sign In</Button>
-        </div>
-      </Card>
+      <div className="d-flex flex-column gap-4">
+        <Card className="p-5 text-center">
+          <Award size={44} className="text-warning mx-auto mb-3" />
+          <h3>Verified Certificate Center</h3>
+          <p className="text-muted mb-3">
+            Sign in to earn tamper-resistant interactive &amp; downloadable PDF certificates with
+            scannable QR verification.
+          </p>
+          <div>
+            <Button as={Link} to="/login" variant="primary">Sign In</Button>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <h6 className="d-flex align-items-center gap-2 mb-2">
+            <QrCode size={18} className="text-primary" /> Verify an Existing Certificate
+          </h6>
+          <Form onSubmit={handleVerifyLookup} className="d-flex gap-2 flex-wrap">
+            <Form.Control
+              type="text"
+              value={verifyId}
+              onChange={(e) => setVerifyId(e.target.value)}
+              placeholder="Enter Certificate ID (e.g. TM-2026-XXXXXX)"
+              style={{ maxWidth: 340 }}
+            />
+            <Button type="submit" variant="outline-primary">
+              <Search size={15} className="me-1" /> Verify
+            </Button>
+          </Form>
+        </Card>
+      </div>
     );
   }
 
@@ -141,16 +172,31 @@ const CertificatesPage = () => {
                       <strong>{c.verifiedWPM} WPM</strong> at{' '}
                       <strong>{c.verifiedAccuracy}% accuracy</strong>
                     </p>
-                    <div className="d-flex gap-2">
+                    <div className="d-flex flex-wrap gap-2">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setPreviewCert(c)}
+                      >
+                        <Eye size={15} className="me-1" /> Interactive Preview &amp; QR
+                      </Button>
                       <Button
                         as="a"
                         href={getCertificatePdfUrl(c.certificateId)}
                         target="_blank"
                         rel="noreferrer"
-                        variant="primary"
+                        variant="outline-primary"
                         size="sm"
                       >
-                        <Download size={15} className="me-1" /> Download PDF Certificate
+                        <Download size={15} className="me-1" /> Download PDF
+                      </Button>
+                      <Button
+                        as={Link}
+                        to={`/verify/${encodeURIComponent(c.certificateId)}`}
+                        variant="outline-success"
+                        size="sm"
+                      >
+                        <QrCode size={15} className="me-1" /> Verify
                       </Button>
                     </div>
                   </Card>
@@ -158,6 +204,35 @@ const CertificatesPage = () => {
               ))}
             </Row>
           )}
+
+          <Card className="p-4 mt-4">
+            <h6 className="d-flex align-items-center gap-2 mb-2">
+              <QrCode size={18} className="text-primary" /> Public Certificate Verification Lookup
+            </h6>
+            <Form onSubmit={handleVerifyLookup} className="d-flex gap-2 flex-wrap">
+              <Form.Control
+                type="text"
+                value={verifyId}
+                onChange={(e) => setVerifyId(e.target.value)}
+                placeholder="Enter Certificate ID (e.g. TM-2026-XXXXXX)"
+                style={{ maxWidth: 340 }}
+              />
+              <Button type="submit" variant="outline-primary" size="sm">
+                <Search size={15} className="me-1" /> Verify ID
+              </Button>
+            </Form>
+          </Card>
+
+          <Modal show={Boolean(previewCert)} onHide={() => setPreviewCert(null)} size="xl" centered>
+            <Modal.Header closeButton>
+              <Modal.Title className="h5 d-flex align-items-center gap-2">
+                <Award size={20} className="text-warning" /> Interactive Verified Certificate
+              </Modal.Title>
+            </Modal.Header>
+            <Modal.Body className="p-3 p-md-4">
+              {previewCert && <InteractiveCertificate certificate={previewCert} />}
+            </Modal.Body>
+          </Modal>
         </>
       )}
     </div>

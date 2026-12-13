@@ -20,6 +20,7 @@ const AITutorPage = lazy(() => import('./pages/AITutorPage.jsx'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage.jsx'));
 const CertificatesPage = lazy(() => import('./pages/CertificatesPage.jsx'));
+const VerifyCertificatePage = lazy(() => import('./pages/VerifyCertificatePage.jsx'));
 const KeyboardCenterPage = lazy(() => import('./pages/KeyboardCenterPage.jsx'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage.jsx'));
@@ -53,6 +54,8 @@ const App = () => {
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/certificates" element={<CertificatesPage />} />
+                <Route path="/verify" element={<VerifyCertificatePage />} />
+                <Route path="/verify/:certificateId" element={<VerifyCertificatePage />} />
                 <Route path="/keyboard-center" element={<KeyboardCenterPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route
