@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from 'react-bootstrap';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import AppLayout from './layouts/AppLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
@@ -31,6 +31,12 @@ const PageLoader = () => (
   </div>
 );
 
+const DefaultRoute = () => {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <HomePage />;
+};
+
 const App = () => {
   return (
     <ThemeProvider>
@@ -40,7 +46,7 @@ const App = () => {
           <AppLayout>
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<DefaultRoute />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />

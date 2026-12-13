@@ -17,6 +17,10 @@ export const ThemeProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute(
+      'data-bs-theme',
+      theme === 'dark' || theme === 'midnight' ? 'dark' : 'light'
+    );
     localStorage.setItem('tm_theme', theme);
   }, [theme]);
 

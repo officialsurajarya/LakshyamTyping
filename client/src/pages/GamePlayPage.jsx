@@ -38,17 +38,17 @@ const GamePlayPage = () => {
   }
 
   const handleGameEnd = async (payload) => {
+    saveGuestGameResult(payload);
     if (isAuthenticated) {
       try {
         const { data } = await api.post('/games/results', payload);
         if (data.user) updateUserState(data.user);
         showToast(`Score saved! +${data.xpEarned} XP earned.`, 'success');
       } catch {
-        showToast('Game score recorded locally.', 'warning');
+        showToast('Game score saved locally.', 'info');
       }
     } else {
-      saveGuestGameResult(payload);
-      showToast('Guest game score saved locally! Register to join leaderboards.', 'info');
+      showToast('Game score saved locally!', 'info');
     }
   };
 

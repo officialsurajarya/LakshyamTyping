@@ -6,13 +6,7 @@
       "framework": "vite",
       "installCommand": "npm install --include=dev",
       "buildCommand": "npm run build",
-      "outputDirectory": "dist",
-      "rewrites": [
-        {
-          "source": "/(.*)",
-          "destination": "/index.html"
-        }
-      ]
+      "outputDirectory": "dist"
     },
     "typemaster-api": {
       "root": "server",
@@ -29,10 +23,20 @@
       }
     },
     {
-      "source": "/(.*)",
+      "source": "/assets/(.*)",
       "destination": {
         "service": "client"
       }
+    },
+    {
+      "source": "/(.*\\.(?:jpg|jpeg|png|gif|svg|ico|webp|woff2?|ttf|eot|txt|xml|json|map|html))",
+      "destination": {
+        "service": "client"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

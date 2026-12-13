@@ -1,42 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Row, Col, Card, Badge, Button, Spinner } from 'react-bootstrap';
+import { Row, Col, Card, Badge, Button } from 'react-bootstrap';
 import { Gamepad2, Trophy, Play } from 'lucide-react';
 import api from '../services/api.js';
 import { FALLBACK_GAMES_CATALOG } from '../games/gameRegistry.js';
+import { loadGuestData } from '../utils/guestStorage.js';
+
+const withLocalScores = (catalog) => {
+  const localResults = loadGuestData().gameResults || [];
+  const bestBySlug = {};
+  for (const r of localResults) {
+    const key = r.gameSlug || r.slug;
+    if (!key) continue;
+    bestBySlug[key] = Math.max(bestBySlug[key] || 0, r.score || 0);
+  }
+  return catalog.map((g) => ({
+    ...g,
+    userHighScore: Math.max(g.userHighScore || 0, bestBySlug[g.slug] || 0),
+  }));
+};
 
 const GamesPage = () => {
-  const [games, setGames] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [games, setGames] = useState(() => withLocalScores(FALLBACK_GAMES_CATALOG));
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const { data } = await api.get('/games');
-        setGames(data.games?.length ? data.games : FALLBACK_GAMES_CATALOG);
-      } catch {
-        setGames(FALLBACK_GAMES_CATALOG);
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+    api
+      .get('/games')
+      .then(({ data }) => {
+        if (active && data.games?.length) {
+          setGames(withLocalScores(data.games));
+        }
+      })
+      .catch(() => {
+        // Offline / no-DB mode already initialized from FALLBACK_GAMES_CATALOG
+      });
+    return () => {
+      active = false;
     };
-    load();
   }, []);
-
-  if (loading) {
-    return (
-      <div className="text-center py-5">
-        <Spinner animation="border" variant="primary" />
-      </div>
-    );
-  }
 
   return (
     <div>
       <div className="mb-4">
         <h2 className="mb-1">
           <Gamepad2 size={28} className="text-primary me-2" />
-          Typing Game Zone (10 Playable Games)
+          Typing Game Zone ({games.length} Playable Games)
         </h2>
         <p className="text-muted small mb-0">
           Each game uses its own dedicated gameplay engine, supports Easy/Medium/Hard difficulty,
