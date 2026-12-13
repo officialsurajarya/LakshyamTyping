@@ -1,21 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --include=dev",
-  "buildCommand": "npm install --include=dev --workspace=client && npm --workspace=client run build",
-  "outputDirectory": "client/dist",
-  "functions": {
-    "api/index.mjs": {
-      "maxDuration": 30
+  "services": {
+    "client": {
+      "root": "client",
+      "framework": "vite",
+      "installCommand": "npm install --include=dev",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist"
+    },
+    "typemaster-api": {
+      "root": "server",
+      "framework": "express",
+      "entrypoint": "app.js",
+      "installCommand": "npm install"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.mjs"
+      "destination": {
+        "service": "typemaster-api"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": {
+        "service": "client"
+      }
     }
   ]
 }
