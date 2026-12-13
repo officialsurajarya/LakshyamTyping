@@ -1,0 +1,57 @@
+{
+  "name": "lakshyam-typing-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lakshyam Typing — Bilingual English & Hindi Typing Academy Desktop Software",
+  "author": "Suraj Arya",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2"
+  },
+  "build": {
+    "appId": "com.lakshyamtyping.desktop",
+    "productName": "Lakshyam Typing",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "afterPack": "./afterPack.js",
+    "files": [
+      "main.js",
+      "preload.js",
+      "google-oauth.json",
+      "web-dist/**/*",
+      "build/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lakshyam Typing",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "Lakshyam-Typing-Setup-${version}.exe"
+    }
+  }
+}

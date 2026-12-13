@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Zap,
   Globe,
+  Download,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -63,6 +64,12 @@ const FEATURES = [
 const HomePage = () => {
   const { isAuthenticated } = useAuth();
   const { setTypingLanguage } = useTheme();
+  const isDesktopApp =
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'file:' || Boolean(window.electronAuth));
+  const desktopDownloadUrl =
+    import.meta.env.VITE_DESKTOP_DOWNLOAD_URL ||
+    'https://github.com/officialsurajarya/TypingMaster/releases/latest/download/Lakshyam-Typing-Setup-1.0.0.exe';
 
   return (
     <div>
@@ -90,6 +97,20 @@ const HomePage = () => {
               {!isAuthenticated && (
                 <Button as={Link} to="/register" variant="warning" size="lg" className="fw-semibold">
                   Create Free Account
+                </Button>
+              )}
+              {!isDesktopApp && (
+                <Button
+                  as="a"
+                  href={desktopDownloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  download="Lakshyam-Typing-Setup-1.0.0.exe"
+                  variant="outline-light"
+                  size="lg"
+                  className="fw-semibold"
+                >
+                  <Download size={18} className="me-1" /> Download Desktop App (.exe)
                 </Button>
               )}
             </div>

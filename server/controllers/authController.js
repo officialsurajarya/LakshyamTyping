@@ -114,8 +114,19 @@ export const googleLogin = async (req, res, next) => {
     }
 
     const payload = await verifyRes.json();
-    const expectedAud = process.env.GOOGLE_CLIENT_ID;
-    if (expectedAud && payload.aud !== expectedAud) {
+    const desktopClientId =
+      process.env.GOOGLE_DESKTOP_CLIENT_ID ||
+      '45274204252-r4r8946v1mji4j8b8ajeqdasscgubip2.apps.googleusercontent.com';
+    const allowedAudiences = [
+      ...(process.env.GOOGLE_CLIENT_ID || '').split(','),
+      ...desktopClientId.split(','),
+    ]
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (
+      (process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_DESKTOP_CLIENT_ID) &&
+      !allowedAudiences.includes(payload.aud)
+    ) {
       return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
     }
     if (!payload.email || (payload.email_verified !== 'true' && payload.email_verified !== true)) {

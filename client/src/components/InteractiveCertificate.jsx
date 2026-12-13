@@ -13,6 +13,7 @@ const InteractiveCertificate = ({ certificate, showOpenVerify = true }) => {
   const verifyPath = `/verify/${encodeURIComponent(certificate.certificateId)}`;
   const publicOrigin =
     typeof window !== 'undefined' &&
+    window.location.protocol !== 'file:' &&
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
       ? window.location.origin

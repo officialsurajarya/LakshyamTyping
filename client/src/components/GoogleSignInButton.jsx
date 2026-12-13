@@ -10,9 +10,27 @@ const GoogleSignInButton = ({ onSuccess, onError, importGuest = true }) => {
   const [busy, setBusy] = useState(false);
 
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const isElectronDesktop = typeof window !== 'undefined' && Boolean(window.electronAuth?.signInWithGoogle);
+
+  const handleDesktopGoogleSignIn = async () => {
+    if (!window.electronAuth?.signInWithGoogle) return;
+    setBusy(true);
+    try {
+      const result = await window.electronAuth.signInWithGoogle();
+      if (!result?.idToken) throw new Error('No Google ID token received.');
+      const data = await googleLogin(result.idToken, importGuest);
+      showToast('Signed in with Google!', 'success');
+      if (onSuccess) onSuccess(data);
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Google sign-in failed.';
+      if (onError) onError(msg);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
-    if (!clientId || !btnRef.current) return undefined;
+    if (isElectronDesktop || !clientId || !btnRef.current) return undefined;
 
     let cancelled = false;
     const renderGoogleButton = () => {
@@ -71,7 +89,7 @@ const GoogleSignInButton = ({ onSuccess, onError, importGuest = true }) => {
     return () => {
       cancelled = true;
     };
-  }, [clientId, googleLogin, importGuest, onError, onSuccess, showToast]);
+  }, [clientId, googleLogin, importGuest, isElectronDesktop, onError, onSuccess, showToast]);
 
   return (
     <div className="my-3">
@@ -81,7 +99,26 @@ const GoogleSignInButton = ({ onSuccess, onError, importGuest = true }) => {
         <hr className="flex-grow-1 my-0" />
       </div>
 
-      {clientId ? (
+      {isElectronDesktop ? (
+        <div className="text-center">
+          <Button
+            type="button"
+            variant="outline-light"
+            className="w-100 d-flex align-items-center justify-content-center gap-2 border"
+            style={{ color: 'var(--tm-text)', backgroundColor: 'var(--tm-surface)' }}
+            disabled={busy}
+            onClick={handleDesktopGoogleSignIn}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M12 10.2v3.9h5.4c-.2 1.2-1.5 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"
+              />
+            </svg>
+            <span>{busy ? 'Waiting for Google in browser...' : 'Continue with Google'}</span>
+          </Button>
+        </div>
+      ) : clientId ? (
         <div className="d-flex flex-column align-items-center">
           <div ref={btnRef} style={{ minHeight: 42, opacity: busy ? 0.6 : 1 }} />
           {busy && <div className="small text-muted mt-1">Signing in with Google...</div>}

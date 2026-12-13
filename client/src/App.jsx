@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from 'react-bootstrap';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -37,11 +37,14 @@ const DefaultRoute = () => {
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : <HomePage />;
 };
 
+const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
+const Router = isFileProtocol ? HashRouter : BrowserRouter;
+
 const App = () => {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
+        <Router>
           <RouteSeo />
           <AppLayout>
             <Suspense fallback={<PageLoader />}>
@@ -76,7 +79,7 @@ const App = () => {
               </Routes>
             </Suspense>
           </AppLayout>
-        </BrowserRouter>
+        </Router>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -101,7 +101,7 @@ const AppLayout = ({ children }) => {
         <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
             <img
-              src="/lakshyam-logo.jpg"
+              src={`${import.meta.env.BASE_URL}lakshyam-logo.jpg`}
               alt="Lakshyam Typing"
               className="rounded-3 object-fit-cover border"
               style={{ width: 40, height: 40 }}
