@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const isBrowserNonLocal =
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
+const pointsToLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(rawApiUrl || '');
+
+const API_URL = rawApiUrl && !(isBrowserNonLocal && pointsToLocalhost) ? rawApiUrl : '/api';
 
 const api = axios.create({
   baseURL: API_URL,
