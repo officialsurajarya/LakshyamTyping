@@ -1,18 +1,47 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Row, Col, Card, Button, Badge, Alert, Spinner, ButtonGroup } from 'react-bootstrap';
-import { Brain, Sparkles, Target, RefreshCw } from 'lucide-react';
+import { Brain, Sparkles, Target, RefreshCw, Shuffle } from 'lucide-react';
 import api from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import TypingEngine from '../typing-engine/TypingEngine.jsx';
+import FullscreenTypingWrapper, {
+  requestBrowserFullscreen,
+  exitBrowserFullscreen,
+} from '../components/FullscreenTypingWrapper.jsx';
+import { pickRandomParagraph } from '../utils/datasets.js';
+
+const LEVELS = [
+  { key: 'easy', label: 'Easy' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'hard', label: 'Hard' },
+];
 
 const AITutorPage = () => {
   const { isAuthenticated, updateUserState } = useAuth();
   const { typingLanguage, setTypingLanguage, showToast } = useTheme();
+
+  const [isFullscreen, setIsFullscreen] = useState(true);
   const [analysis, setAnalysis] = useState(null);
   const [drill, setDrill] = useState(null);
+  const [drillMode, setDrillMode] = useState('paragraph'); // 'paragraph' | 'ai'
+  const [level, setLevel] = useState('easy');
+  const [paragraphState, setParagraphState] = useState(() =>
+    pickRandomParagraph(typingLanguage, 'easy', -1)
+  );
   const [loading, setLoading] = useState(false);
+
+  const loadNewParagraph = useCallback(
+    (lang = typingLanguage, lvl = level) => {
+      setParagraphState((prev) => pickRandomParagraph(lang, lvl, prev.index));
+    },
+    [typingLanguage, level]
+  );
+
+  useEffect(() => {
+    setParagraphState((prev) => pickRandomParagraph(typingLanguage, level, prev.index));
+  }, [typingLanguage, level]);
 
   const runAnalysis = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -35,16 +64,25 @@ const AITutorPage = () => {
     runAnalysis();
   }, [runAnalysis]);
 
+  const handleToggleFullscreen = () => {
+    setIsFullscreen((prev) => {
+      if (prev) exitBrowserFullscreen();
+      else requestBrowserFullscreen();
+      return !prev;
+    });
+  };
+
   const handleDrillComplete = async (metrics) => {
     try {
       const { data } = await api.post('/typing/results', {
         ...metrics,
         mode: 'ai_drill',
-        practiceSubMode: 'ai_personalized',
+        practiceSubMode: drillMode === 'paragraph' ? `ai_paragraph_${level}` : 'ai_personalized',
       });
       if (data.user) updateUserState(data.user);
       showToast(`AI Drill Complete! +${data.xpEarned} XP. Refreshing analysis...`, 'success');
       runAnalysis();
+      if (drillMode === 'paragraph') loadNewParagraph();
     } catch {
       showToast('Completed drill.', 'info');
     }
@@ -61,32 +99,54 @@ const AITutorPage = () => {
           your real typing history.
         </p>
         <div className="d-flex justify-content-center gap-2">
-          <Button as={Link} to="/register" variant="primary">Create Free Account</Button>
-          <Button as={Link} to="/login" variant="outline-primary">Sign In</Button>
+          <Button as={Link} to="/register" variant="primary">
+            Create Free Account
+          </Button>
+          <Button as={Link} to="/login" variant="outline-primary">
+            Sign In
+          </Button>
         </div>
       </Card>
     );
   }
 
+  const activeDrillText =
+    drillMode === 'paragraph' ? paragraphState.text : drill?.content || paragraphState.text;
+
   return (
-    <div>
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-          <h2 className="mb-1">
-            <Brain size={28} className="text-primary me-2" />
-            AI Smart Learning &amp; Personalized Tutor
-          </h2>
-          <p className="text-muted small mb-0">
-            Grounded strictly in your verified typing sessions — never invents stats.
-          </p>
-        </div>
-        <div className="d-flex gap-2">
+    <FullscreenTypingWrapper
+      isFullscreen={isFullscreen}
+      onFullscreenChange={setIsFullscreen}
+      title="AI Smart Learning & Tutor"
+      toolbar={
+        <>
+          <ButtonGroup size="sm">
+            {LEVELS.map((l) => (
+              <Button
+                key={l.key}
+                variant={drillMode === 'paragraph' && level === l.key ? 'warning' : 'outline-secondary'}
+                onClick={() => {
+                  setDrillMode('paragraph');
+                  setLevel(l.key);
+                }}
+              >
+                {l.label}
+              </Button>
+            ))}
+            <Button
+              variant={drillMode === 'ai' ? 'primary' : 'outline-secondary'}
+              onClick={() => setDrillMode('ai')}
+            >
+              AI Weak-Key Drill
+            </Button>
+          </ButtonGroup>
+
           <ButtonGroup size="sm">
             <Button
               variant={typingLanguage === 'en' ? 'primary' : 'outline-primary'}
               onClick={() => setTypingLanguage('en')}
             >
-              English
+              EN
             </Button>
             <Button
               variant={typingLanguage === 'hi' ? 'primary' : 'outline-primary'}
@@ -96,12 +156,27 @@ const AITutorPage = () => {
               हिंदी
             </Button>
           </ButtonGroup>
-          <Button size="sm" variant="outline-secondary" onClick={runAnalysis} disabled={loading}>
-            <RefreshCw size={15} className="me-1" /> Re-Analyze
-          </Button>
-        </div>
-      </div>
 
+          <Button
+            size="sm"
+            variant="outline-primary"
+            onClick={() => (drillMode === 'paragraph' ? loadNewParagraph() : runAnalysis())}
+            disabled={loading}
+            className="d-flex align-items-center gap-1"
+          >
+            {drillMode === 'paragraph' ? (
+              <>
+                <Shuffle size={14} /> New Paragraph
+              </>
+            ) : (
+              <>
+                <RefreshCw size={14} /> Re-Analyze
+              </>
+            )}
+          </Button>
+        </>
+      }
+    >
       {loading && !analysis ? (
         <div className="text-center py-5">
           <Spinner animation="border" variant="primary" />
@@ -109,22 +184,21 @@ const AITutorPage = () => {
       ) : (
         <>
           {analysis && (
-            <Row className="g-3 mb-4">
+            <Row className="g-3 mb-3">
               <Col lg={7}>
-                <Card className="p-4 h-100">
+                <Card className="p-3 h-100">
                   <div className="d-flex justify-content-between align-items-center mb-2">
-                    <h5 className="mb-0">
-                      <Sparkles size={18} className="text-warning me-1" /> Coaching Summary
-                    </h5>
+                    <h6 className="mb-0">
+                      <Sparkles size={16} className="text-warning me-1" /> Coaching Summary
+                    </h6>
                     <Badge bg="secondary">{analysis.provider}</Badge>
                   </div>
-                  <p className={`mb-3 ${typingLanguage === 'hi' ? 'font-hindi' : ''}`}>
+                  <p className={`small mb-2 ${typingLanguage === 'hi' ? 'font-hindi' : ''}`}>
                     {analysis.summary}
                   </p>
-                  <h6 className="small text-uppercase text-muted">Recommended Next Steps</h6>
                   <ul className="small mb-0 ps-3">
-                    {(analysis.recommendations || []).map((rec, i) => (
-                      <li key={i} className={`mb-1 ${typingLanguage === 'hi' ? 'font-hindi' : ''}`}>
+                    {(analysis.recommendations || []).slice(0, 3).map((rec, i) => (
+                      <li key={i} className={typingLanguage === 'hi' ? 'font-hindi' : ''}>
                         {rec}
                       </li>
                     ))}
@@ -133,15 +207,15 @@ const AITutorPage = () => {
               </Col>
 
               <Col lg={5}>
-                <Card className="p-4 h-100">
-                  <h5 className="mb-3">
-                    <Target size={18} className="text-danger me-1" /> Weak Keys &amp; Adaptive Target
-                  </h5>
-                  <div className="d-flex flex-wrap gap-2 mb-3">
+                <Card className="p-3 h-100">
+                  <h6 className="mb-2">
+                    <Target size={16} className="text-danger me-1" /> Weak Keys &amp; Target
+                  </h6>
+                  <div className="d-flex flex-wrap gap-1 mb-2">
                     {analysis.weakKeys?.length ? (
                       analysis.weakKeys.map((wk) => (
                         <Badge key={wk.key} bg="danger" className="px-2 py-1 font-hindi">
-                          {wk.key === ' ' ? 'SPACE' : wk.key} ({wk.errors} err)
+                          {wk.key === ' ' ? 'SPACE' : wk.key} ({wk.errors})
                         </Badge>
                       ))
                     ) : (
@@ -150,50 +224,44 @@ const AITutorPage = () => {
                       </span>
                     )}
                   </div>
-                  <Alert variant="light" className="border small mb-0">
-                    <div>
-                      <strong>Adaptive Level:</strong>{' '}
-                      <span className="text-capitalize">{analysis.adaptiveDifficulty?.level}</span>
-                    </div>
-                    <div>
-                      <strong>Target Speed:</strong> {analysis.adaptiveDifficulty?.targetWPM} WPM
-                    </div>
-                    <div>
-                      <strong>Target Accuracy:</strong> {analysis.adaptiveDifficulty?.targetAccuracy}%
-                    </div>
+                  <Alert variant="light" className="border small mb-0 py-2">
+                    <strong>Level:</strong>{' '}
+                    <span className="text-capitalize">{analysis.adaptiveDifficulty?.level}</span> •{' '}
+                    <strong>Goal:</strong> {analysis.adaptiveDifficulty?.targetWPM} WPM /{' '}
+                    {analysis.adaptiveDifficulty?.targetAccuracy}%
                   </Alert>
                 </Card>
               </Col>
             </Row>
           )}
 
-          {drill && (
-            <Card className="p-4">
-              <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <div>
-                  <h5 className={`mb-0 ${drill.language === 'hi' ? 'font-hindi' : ''}`}>
-                    {drill.title}
-                  </h5>
-                  <small className="text-muted">
-                    Adaptive difficulty: {drill.difficulty} • Goal: {drill.targetWPM} WPM / {drill.targetAccuracy}% accuracy
-                  </small>
-                </div>
-                <Button size="sm" variant="outline-primary" onClick={runAnalysis}>
-                  Generate Fresh Drill
-                </Button>
+          <Card className="p-4">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div className="d-flex align-items-center gap-2">
+                <Badge bg={drillMode === 'paragraph' ? 'warning' : 'primary'} text={drillMode === 'paragraph' ? 'dark' : 'light'} className="text-capitalize">
+                  {drillMode === 'paragraph' ? `${level} Paragraph` : 'AI Weak-Key Drill'}
+                </Badge>
+                <span className="small text-muted">
+                  {drillMode === 'paragraph'
+                    ? 'Randomly selected from 50 unique paragraphs'
+                    : drill?.title}
+                </span>
               </div>
-              <TypingEngine
-                text={drill.content}
-                language={drill.language}
-                onComplete={handleDrillComplete}
-                nextLabel="Generate Next AI Drill"
-                onNext={runAnalysis}
-              />
-            </Card>
-          )}
+            </div>
+            <TypingEngine
+              text={activeDrillText}
+              language={typingLanguage}
+              embeddedFullscreen
+              externalFullscreen={isFullscreen}
+              onExternalFullscreenToggle={handleToggleFullscreen}
+              onComplete={handleDrillComplete}
+              nextLabel={drillMode === 'paragraph' ? 'Next Random Paragraph' : 'Generate Next AI Drill'}
+              onNext={() => (drillMode === 'paragraph' ? loadNewParagraph() : runAnalysis())}
+            />
+          </Card>
         </>
       )}
-    </div>
+    </FullscreenTypingWrapper>
   );
 };
 

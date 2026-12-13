@@ -78,7 +78,7 @@ const KeyboardCenterPage = () => {
           <Card className="p-4 h-100">
             <h5 className="mb-2">How to Enable Hindi Typing in Your Operating System</h5>
             <Alert variant="info" className="small">
-              TypeMaster uses native browser Unicode &amp; IME composition events rather than
+              Lakshyam Typing uses native browser Unicode &amp; IME composition events rather than
               simulating a partial OS IME. Enabling your system Hindi keyboard gives you accurate,
               consistent Devanagari input everywhere.
             </Alert>

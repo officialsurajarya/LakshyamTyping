@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card, Form, Button, Alert, Tabs, Tab } from 'react-bootstrap';
+import { Phone, Mail, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import api from '../services/api.js';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -13,11 +14,7 @@ const LoginPage = () => {
   const [tab, setTab] = useState('login');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [resetToken, setResetToken] = useState('');
-  const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleLogin = async (e) => {
@@ -25,9 +22,9 @@ const LoginPage = () => {
     setError('');
     setSubmitting(true);
     try {
-      await login(identifier, password);
-      showToast('Welcome back to TypeMaster!', 'success');
-      navigate('/dashboard');
+      const data = await login(identifier, password);
+      showToast('Welcome back to Lakshyam Typing!', 'success');
+      navigate(data?.user?.role === 'admin' ? '/admin' : '/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -35,46 +32,15 @@ const LoginPage = () => {
     }
   };
 
-  const handleForgot = async (e) => {
-    e.preventDefault();
-    setError('');
-    setInfo('');
-    try {
-      const { data } = await api.post('/auth/forgot-password', { email: forgotEmail });
-      setInfo(
-        data.resetToken
-          ? `${data.message} Dev Token: ${data.resetToken}`
-          : data.message
-      );
-      if (data.resetToken) setResetToken(data.resetToken);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Could not process password reset request.');
-    }
-  };
-
-  const handleReset = async (e) => {
-    e.preventDefault();
-    setError('');
-    setInfo('');
-    try {
-      const { data } = await api.post('/auth/reset-password', { token: resetToken, newPassword });
-      setInfo(data.message);
-      setTab('login');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Could not reset password.');
-    }
-  };
-
   return (
     <div className="d-flex justify-content-center py-4">
       <Card className="p-4 w-100" style={{ maxWidth: 460 }}>
-        <h3 className="mb-1">Sign In to TypeMaster</h3>
+        <h3 className="mb-1">Sign In to Lakshyam Typing</h3>
         <p className="text-muted small mb-3">
           Sync your bilingual progress, unlock achievements, and join global leaderboards.
         </p>
 
         {error && <Alert variant="danger" className="py-2 small">{error}</Alert>}
-        {info && <Alert variant="success" className="py-2 small">{info}</Alert>}
 
         <Tabs activeKey={tab} onSelect={(k) => setTab(k || 'login')} className="mb-3">
           <Tab eventKey="login" title="Sign In">
@@ -103,55 +69,62 @@ const LoginPage = () => {
                 {submitting ? 'Signing in...' : 'Sign In'}
               </Button>
             </Form>
+            <GoogleSignInButton
+              onSuccess={(data) => navigate(data?.user?.role === 'admin' ? '/admin' : '/dashboard')}
+              onError={(msg) => setError(msg)}
+            />
           </Tab>
 
-          <Tab eventKey="forgot" title="Forgot / Reset">
-            <Form onSubmit={handleForgot} className="mb-3">
-              <Form.Group className="mb-2">
-                <Form.Label className="small fw-semibold">Account Email</Form.Label>
-                <Form.Control
-                  type="email"
-                  required
-                  value={forgotEmail}
-                  onChange={(e) => setForgotEmail(e.target.value)}
-                  placeholder="you@example.com"
-                />
-              </Form.Group>
-              <Button type="submit" variant="outline-primary" size="sm" className="w-100">
-                Request Reset Token
+          <Tab eventKey="forgot" title="Forgot Password">
+            <Card className="p-3 border bg-body-tertiary">
+              <div className="d-flex align-items-center gap-2 mb-2">
+                <UserCheck size={18} className="text-primary" />
+                <h6 className="mb-0">Contact Admin for Password Reset</h6>
+              </div>
+              <p className="small text-muted mb-3">
+                Forgot your password? Contact the Lakshyam Typing administrator with your registered username or email address to reset your password.
+              </p>
+
+              <div className="d-flex flex-column gap-2 small">
+                <div className="p-2 rounded border bg-body d-flex align-items-center justify-content-between">
+                  <span className="text-muted">Admin</span>
+                  <strong>Suraj Arya</strong>
+                </div>
+                <div className="p-2 rounded border bg-body d-flex align-items-center justify-content-between">
+                  <span className="text-muted d-flex align-items-center gap-1">
+                    <Phone size={14} /> Phone
+                  </span>
+                  <a href="tel:8427714353" className="fw-semibold text-decoration-none">
+                    8427714353
+                  </a>
+                </div>
+                <div className="p-2 rounded border bg-body d-flex align-items-center justify-content-between">
+                  <span className="text-muted d-flex align-items-center gap-1">
+                    <Mail size={14} /> Email
+                  </span>
+                  <a
+                    href="mailto:surajaryatech@gmail.com"
+                    className="fw-semibold text-decoration-none"
+                  >
+                    surajaryatech@gmail.com
+                  </a>
+                </div>
+              </div>
+
+              <Button
+                variant="outline-primary"
+                size="sm"
+                className="w-100 mt-3"
+                onClick={() => setTab('login')}
+              >
+                Back to Sign In
               </Button>
-            </Form>
-            <Form onSubmit={handleReset} className="pt-3 border-top">
-              <Form.Group className="mb-2">
-                <Form.Label className="small fw-semibold">Reset Token</Form.Label>
-                <Form.Control
-                  type="text"
-                  required
-                  value={resetToken}
-                  onChange={(e) => setResetToken(e.target.value)}
-                  placeholder="Paste reset token"
-                />
-              </Form.Group>
-              <Form.Group className="mb-2">
-                <Form.Label className="small fw-semibold">New Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                />
-              </Form.Group>
-              <Button type="submit" variant="success" size="sm" className="w-100">
-                Reset Password
-              </Button>
-            </Form>
+            </Card>
           </Tab>
         </Tabs>
 
         <div className="text-center small text-muted mt-3">
-          New to TypeMaster? <Link to="/register">Create a free account</Link> or{' '}
+          New to Lakshyam Typing? <Link to="/register">Create a free account</Link> or{' '}
           <Link to="/practice">continue as Guest</Link>.
         </div>
       </Card>

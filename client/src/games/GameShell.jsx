@@ -1,8 +1,22 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card, Row, Col, Button, Badge, ButtonGroup } from 'react-bootstrap';
-import { Play, Pause, RotateCcw, Volume2, VolumeX, Trophy, ArrowLeft } from 'lucide-react';
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  Trophy,
+  ArrowLeft,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext.jsx';
+import {
+  requestBrowserFullscreen,
+  exitBrowserFullscreen,
+} from '../components/FullscreenTypingWrapper.jsx';
 
 const GameShell = ({
   gameMeta,
@@ -21,9 +35,76 @@ const GameShell = ({
   children,
 }) => {
   const { soundEnabled, toggleSound } = useTheme();
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const prevStatusRef = useRef(status);
+
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = status;
+    if (status === 'playing' && prev !== 'playing' && prev !== 'paused') {
+      setIsFullscreen(true);
+      requestBrowserFullscreen();
+    } else if (status === 'idle' || status === 'over') {
+      setIsFullscreen(false);
+      exitBrowserFullscreen();
+    }
+  }, [status]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      exitBrowserFullscreen();
+    };
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (isFullscreen) {
+      setIsFullscreen(false);
+      exitBrowserFullscreen();
+    } else {
+      setIsFullscreen(true);
+      requestBrowserFullscreen();
+    }
+  };
+
+  useEffect(() => {
+    if (status !== 'idle') return undefined;
+    const handleEnterStart = (e) => {
+      if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
+        return;
+      }
+      e.preventDefault();
+      setIsFullscreen(true);
+      requestBrowserFullscreen();
+      onStart?.();
+    };
+    window.addEventListener('keydown', handleEnterStart);
+    return () => window.removeEventListener('keydown', handleEnterStart);
+  }, [status, onStart]);
 
   return (
-    <div>
+    <div
+      style={
+        isFullscreen
+          ? {
+              position: 'fixed',
+              inset: 0,
+              zIndex: 1080,
+              backgroundColor: 'var(--tm-bg)',
+              overflowY: 'auto',
+              padding: '14px 24px 24px',
+            }
+          : undefined
+      }
+    >
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div className="d-flex align-items-center gap-2">
           <Button as={Link} to="/games" variant="outline-secondary" size="sm">
@@ -100,6 +181,16 @@ const GameShell = ({
           <Button size="sm" variant="outline-primary" onClick={onRestart} title="Restart">
             <RotateCcw size={16} />
           </Button>
+          {(status === 'playing' || status === 'paused') && (
+            <Button
+              size="sm"
+              variant={isFullscreen ? 'primary' : 'outline-secondary'}
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            >
+              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            </Button>
+          )}
         </Col>
       </Row>
 
@@ -115,7 +206,15 @@ const GameShell = ({
             ))}
           </ul>
           <div>
-            <Button variant="primary" size="lg" onClick={onStart}>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                setIsFullscreen(true);
+                requestBrowserFullscreen();
+                onStart?.();
+              }}
+            >
               <Play size={18} className="me-1" /> Start Game
             </Button>
           </div>

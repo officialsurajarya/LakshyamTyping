@@ -99,6 +99,91 @@ export const logout = async (_req, res) => {
   res.json({ success: true, message: 'Logged out successfully.' });
 };
 
+export const googleLogin = async (req, res, next) => {
+  try {
+    const { credential } = req.body;
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ success: false, message: 'Google credential token is required.' });
+    }
+
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!verifyRes.ok) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired Google token.' });
+    }
+
+    const payload = await verifyRes.json();
+    const expectedAud = process.env.GOOGLE_CLIENT_ID;
+    if (expectedAud && payload.aud !== expectedAud) {
+      return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+    }
+    if (!payload.email || (payload.email_verified !== 'true' && payload.email_verified !== true)) {
+      return res.status(401).json({ success: false, message: 'Google email is not verified.' });
+    }
+
+    const email = payload.email.trim().toLowerCase();
+    const googleId = payload.sub;
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+    if (user) {
+      if (user.isSuspended) {
+        return res.status(403).json({
+          success: false,
+          message: 'Your account has been suspended. Please contact support.',
+        });
+      }
+      if (!user.googleId) {
+        user.googleId = googleId;
+        await user.save();
+      }
+    } else {
+      const settings = await PlatformSettings.findOne({ key: 'default' }).lean();
+      if (settings && settings.allowRegistration === false) {
+        return res.status(403).json({
+          success: false,
+          message: 'New user registration is currently disabled by the administrator.',
+        });
+      }
+
+      const baseRaw = email
+        .split('@')[0]
+        .toLowerCase()
+        .replace(/[^a-z0-9_.-]/g, '')
+        .slice(0, 20);
+      const baseUsername = baseRaw.length >= 3 ? baseRaw : `user_${baseRaw || 'tm'}`;
+      let candidate = baseUsername;
+      while (await User.findOne({ username: candidate }).lean()) {
+        candidate = `${baseUsername.slice(0, 22)}_${crypto.randomBytes(2).toString('hex')}`;
+      }
+
+      const palette = ['#2563EB', '#7C3AED', '#16A34A', '#F59E0B', '#0EA5E9', '#EC4899'];
+      const avatarColor = palette[Math.floor(Math.random() * palette.length)];
+
+      user = await User.create({
+        displayName: (payload.name || candidate).trim().slice(0, 60),
+        username: candidate,
+        email,
+        googleId,
+        authProvider: 'google',
+        avatarColor,
+      });
+    }
+
+    const token = signToken(user._id, user.role);
+    setAuthCookie(res, token);
+
+    res.json({
+      success: true,
+      message: 'Signed in with Google successfully.',
+      token,
+      user: user.toSafeObject(),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const getMe = async (req, res) => {
   res.json({
     success: true,

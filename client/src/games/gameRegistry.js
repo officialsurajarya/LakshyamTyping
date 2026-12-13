@@ -8,6 +8,8 @@ import SentenceSprintGame from './SentenceSprintGame.jsx';
 import SurvivalTypingGame from './SurvivalTypingGame.jsx';
 import NumberNinjaGame from './NumberNinjaGame.jsx';
 import AccuracyMasterGame from './AccuracyMasterGame.jsx';
+import WordMatchGame from './WordMatchGame.jsx';
+import RhythmKeysGame from './RhythmKeysGame.jsx';
 
 export const GAME_COMPONENTS = {
   'home-row-challenge': HomeRowChallengeGame,
@@ -20,6 +22,8 @@ export const GAME_COMPONENTS = {
   'survival-typing': SurvivalTypingGame,
   'number-ninja': NumberNinjaGame,
   'accuracy-master': AccuracyMasterGame,
+  'word-match': WordMatchGame,
+  'rhythm-keys': RhythmKeysGame,
 };
 
 export const FALLBACK_GAMES_CATALOG = [
@@ -33,4 +37,6 @@ export const FALLBACK_GAMES_CATALOG = [
   { slug: 'survival-typing', number: 8, name: 'Survival Typing', shortDescription: 'Endless escalating waves with draining word fuses and 3 hearts.', lessonLevel: 9, category: 'survival', accentColor: '#EF4444', instructions: ['Clear each word before its fuse burns out.', 'Difficulty ramps every 5 words.'] },
   { slug: 'number-ninja', number: 9, name: 'Number Ninja', shortDescription: 'Slice numeric sequences, prices, and symbol expressions.', lessonLevel: 7, category: 'numbers', accentColor: '#14B8A6', instructions: ['Type numbers and symbols accurately.', 'Build combos on the number row.'] },
   { slug: 'accuracy-master', number: 10, name: 'Accuracy Master', shortDescription: 'Precision-first challenge where every keystroke counts.', lessonLevel: 10, category: 'accuracy', accentColor: '#16A34A', instructions: ['Maintain 98-100% accuracy.', 'Any typo resets your precision streak.'] },
+  { slug: 'word-match', number: 11, name: 'Word Match Blitz', shortDescription: 'Spot and type the highlighted golden target word card.', lessonLevel: 2, category: 'fundamentals', accentColor: '#1D4ED8', instructions: ['Type the highlighted golden target word.', 'Every 5 streak adds +3s bonus time!'] },
+  { slug: 'rhythm-keys', number: 12, name: 'Rhythm Keys', shortDescription: 'Strike glowing key tiles in sequence to build 6x combos.', lessonLevel: 5, category: 'arcade', accentColor: '#EC4899', instructions: ['Type each highlighted key in order.', 'Build up to 6x combo multipliers.'] },
 ];

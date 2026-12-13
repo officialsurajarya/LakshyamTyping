@@ -52,8 +52,8 @@ const BubbleTypingGame = ({ gameMeta, onGameEnd }) => {
 
   useEffect(() => {
     if (status !== 'playing') return undefined;
-    const spawnMs = difficulty === 'easy' ? 2000 : difficulty === 'medium' ? 1450 : 1050;
-    const riseStep = difficulty === 'easy' ? 2.2 : difficulty === 'medium' ? 3.2 : 4.3;
+    const spawnMs = difficulty === 'easy' ? 2800 : difficulty === 'medium' ? 2100 : 1550;
+    const riseStep = difficulty === 'easy' ? 1.1 : difficulty === 'medium' ? 1.7 : 2.4;
 
     const spawner = setInterval(() => {
       const word = pool[Math.floor(Math.random() * pool.length)];

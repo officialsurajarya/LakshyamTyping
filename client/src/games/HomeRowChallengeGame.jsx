@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Badge } from 'react-bootstrap';
 import GameShell from './GameShell.jsx';
 import { GAME_WORD_POOLS } from '../utils/datasets.js';
@@ -15,13 +15,22 @@ const HomeRowChallengeGame = ({ gameMeta, onGameEnd }) => {
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
   const [timeLeft, setTimeLeft] = useState(45);
-  const [targetKey, setTargetKey] = useState('f');
+  const [timerStarted, setTimerStarted] = useState(false);
+  const [wave, setWave] = useState([]);
+  const [waveNum, setWaveNum] = useState(0);
+  const [cursor, setCursor] = useState(0);
   const [inputVal, setInputVal] = useState('');
   const [finalStats, setFinalStats] = useState(null);
   const inputRef = useRef(null);
+  const waveRef = useRef(null);
 
   const pool = GAME_WORD_POOLS[language].homeRow;
   const pickNext = () => pool[Math.floor(Math.random() * pool.length)];
+
+  const buildWave = () =>
+    Array.from({ length: 8 }, () => ({ key: pickNext(), status: 'pending' }));
+
+  const targetKey = wave[cursor]?.key || 'f';
 
   const startGame = () => {
     const dur = difficulty === 'easy' ? 45 : difficulty === 'medium' ? 60 : 60;
@@ -30,15 +39,30 @@ const HomeRowChallengeGame = ({ gameMeta, onGameEnd }) => {
     setHits(0);
     setMisses(0);
     setTimeLeft(dur);
-    setTargetKey(pickNext());
+    setTimerStarted(false);
+    setWave(buildWave());
+    setWaveNum(1);
+    setCursor(0);
     setInputVal('');
     setFinalStats(null);
     setStatus('playing');
     setTimeout(() => inputRef.current?.focus(), 40);
   };
 
+  useLayoutEffect(() => {
+    if (waveNum > 1 && waveRef.current?.animate) {
+      waveRef.current.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 16px, 0) scale(0.96)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }, [waveNum]);
+
   useEffect(() => {
-    if (status !== 'playing') return undefined;
+    if (status !== 'playing' || !timerStarted) return undefined;
     const t = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -50,7 +74,19 @@ const HomeRowChallengeGame = ({ gameMeta, onGameEnd }) => {
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [status]);
+  }, [status, timerStarted]);
+
+  useLayoutEffect(() => {
+    if (waveNum > 1 && waveRef.current?.animate) {
+      waveRef.current.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 16px, 0) scale(0.96)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }, [waveNum]);
 
   useEffect(() => {
     if (status === 'over' && !finalStats) {
@@ -71,17 +107,41 @@ const HomeRowChallengeGame = ({ gameMeta, onGameEnd }) => {
     setInputVal('');
     if (!last) return;
 
-    if (last.toLowerCase() === targetKey.toLowerCase()) {
-      const nextCombo = combo + 1;
+    if (!timerStarted) setTimerStarted(true);
+
+    const isHit = last.toLowerCase() === targetKey.toLowerCase();
+    const alreadyMissed = wave[cursor]?.status === 'incorrect';
+
+    if (isHit) {
+      const nextCombo = alreadyMissed ? 0 : combo + 1;
       const mult = Math.min(5, 1 + Math.floor(nextCombo / 5));
       setCombo(nextCombo);
       setHits((h) => h + 1);
       setScore((s) => s + 15 * mult);
-      setTargetKey(pickNext());
       soundFX.keyHit(soundEnabled);
+
+      if (cursor + 1 >= wave.length) {
+        setWave(buildWave());
+        setWaveNum((n) => n + 1);
+        setCursor(0);
+      } else {
+        setWave((prev) =>
+          prev.map((t, i) =>
+            i === cursor
+              ? { ...t, status: t.status === 'incorrect' ? 'incorrect' : 'correct' }
+              : t
+          )
+        );
+        setCursor((c) => c + 1);
+      }
     } else {
-      setCombo(0);
-      setMisses((m) => m + 1);
+      if (!alreadyMissed) {
+        setCombo(0);
+        setMisses((m) => m + 1);
+        setWave((prev) =>
+          prev.map((t, i) => (i === cursor ? { ...t, status: 'incorrect' } : t))
+        );
+      }
       soundFX.keyError(soundEnabled);
     }
   };
@@ -113,40 +173,85 @@ const HomeRowChallengeGame = ({ gameMeta, onGameEnd }) => {
       onRestart={startGame}
       finalStats={finalStats}
     >
-      <div className="tm-game-arena p-4 d-flex flex-column align-items-center justify-content-center">
-        <div className="small text-info mb-2">STRIKE THE HIGHLIGHTED HOME-ROW LANE</div>
-        <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
-          {pool.map((k) => {
-            const active = k === targetKey;
-            return (
-              <div
-                key={k}
-                className={`rounded-3 d-flex align-items-center justify-content-center fw-bold ${
-                  language === 'hi' ? 'font-hindi' : ''
-                }`}
-                style={{
-                  width: 58,
-                  height: 68,
-                  fontSize: '1.5rem',
-                  background: active ? 'linear-gradient(135deg,#2563EB,#7C3AED)' : '#1e293b',
-                  border: active ? '2px solid #93c5fd' : '1px solid #475569',
-                  transform: active ? 'scale(1.16)' : 'scale(1)',
-                  transition: 'all 0.12s ease',
-                }}
-              >
-                {k.toUpperCase()}
-              </div>
-            );
-          })}
+      <div
+        className="tm-game-arena position-relative p-4 p-md-5 d-flex flex-column align-items-center justify-content-center"
+        onClick={() => inputRef.current?.focus()}
+        style={{ cursor: 'text', minHeight: 290 }}
+      >
+        <div className="mb-4 fw-semibold text-info" style={{ fontSize: '0.9rem', letterSpacing: '0.04em' }}>
+          {timerStarted
+            ? 'TYPE THE HIGHLIGHTED KEY • COMPLETE BOTH 4-KEY BLOCKS FOR NEXT WAVE'
+            : 'PRESS THE FIRST HIGHLIGHTED KEY TO START THE TIMER'}
+        </div>
+        <div
+          ref={waveRef}
+          className="d-flex flex-wrap justify-content-center align-items-center gap-4 py-3 px-2"
+          style={{ willChange: 'transform, opacity' }}
+        >
+          {[wave.slice(0, 4), wave.slice(4, 8)].map((block, bIdx) => (
+            <div key={bIdx} className="tm-keylane-group">
+              {block.map((item, localIdx) => {
+                const idx = bIdx * 4 + localIdx;
+                const isCurrent = idx === cursor;
+                const isCorrect = item.status === 'correct';
+                const isIncorrect = item.status === 'incorrect';
+
+                const bg = isCurrent
+                  ? isIncorrect
+                    ? 'linear-gradient(135deg, #ef4444, #991b1b)'
+                    : 'linear-gradient(135deg, #1d4ed8, #0b1f4d)'
+                  : isCorrect
+                  ? 'rgba(22, 163, 74, 0.28)'
+                  : isIncorrect
+                  ? 'rgba(220, 38, 38, 0.35)'
+                  : '#1e293b';
+
+                const border = isCurrent
+                  ? isIncorrect
+                    ? '2.5px solid #fca5a5'
+                    : '2.5px solid #facc15'
+                  : isCorrect
+                  ? '2px solid #22c55e'
+                  : isIncorrect
+                  ? '2px solid #ef4444'
+                  : '1px solid #475569';
+
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-3 d-flex align-items-center justify-content-center fw-bold flex-shrink-0 ${
+                      language === 'hi' ? 'font-hindi' : 'font-mono-typing'
+                    }`}
+                    style={{
+                      width: 68,
+                      height: 82,
+                      fontSize: '2rem',
+                      background: bg,
+                      border,
+                      color: isCorrect ? '#86efac' : isIncorrect ? '#fca5a5' : '#ffffff',
+                      transform: isCurrent ? 'scale(1.12) translateY(-3px)' : 'scale(1)',
+                      boxShadow: isCurrent
+                        ? isIncorrect
+                          ? '0 0 22px rgba(239, 68, 68, 0.5)'
+                          : '0 0 22px rgba(250, 204, 21, 0.45)'
+                        : 'none',
+                      transition: 'transform 0.12s ease, background 0.12s ease, border-color 0.12s ease',
+                    }}
+                  >
+                    {item.key.toUpperCase()}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
         <input
           ref={inputRef}
           type="text"
-          className="form-control text-center"
-          style={{ maxWidth: 260 }}
+          className="tm-keylane-hidden-input"
           value={inputVal}
           onChange={handleInput}
-          placeholder="Type highlighted key..."
+          aria-label="Home row game input"
           autoFocus
         />
       </div>

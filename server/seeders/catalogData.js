@@ -229,6 +229,52 @@ export const GAMES_DATA = [
     isGuestAllowed: true,
     accentColor: '#16A34A',
   },
+  {
+    slug: 'word-match',
+    number: 11,
+    name: 'Word Match Blitz',
+    shortDescription: 'Spot and type the highlighted golden target word card.',
+    instructions: [
+      'Four words appear on screen with one highlighted in gold.',
+      'Type the highlighted word to score points and build your streak.',
+      'Every 5-word streak grants +3 bonus seconds!',
+    ],
+    category: 'fundamentals',
+    supportedLanguages: ['en', 'hi'],
+    lessonLevel: 2,
+    difficulties: {
+      easy: { speed: 1, duration: 75, xpMultiplier: 1.0 },
+      medium: { speed: 1.2, duration: 60, xpMultiplier: 1.3 },
+      hard: { speed: 1.5, duration: 60, xpMultiplier: 1.7 },
+    },
+    baseXP: 55,
+    isEnabled: true,
+    isGuestAllowed: true,
+    accentColor: '#1D4ED8',
+  },
+  {
+    slug: 'rhythm-keys',
+    number: 12,
+    name: 'Rhythm Keys',
+    shortDescription: 'Strike glowing key tiles in sequence to build 6x combos.',
+    instructions: [
+      'A sequence of key tiles appears in the lane.',
+      'Press each highlighted key in order to build up to a 6x combo.',
+      'Finish all tiles in a row to spawn the next rhythm wave.',
+    ],
+    category: 'arcade',
+    supportedLanguages: ['en', 'hi'],
+    lessonLevel: 5,
+    difficulties: {
+      easy: { speed: 1, duration: 75, xpMultiplier: 1.0 },
+      medium: { speed: 1.3, duration: 60, xpMultiplier: 1.35 },
+      hard: { speed: 1.6, duration: 60, xpMultiplier: 1.75 },
+    },
+    baseXP: 60,
+    isEnabled: true,
+    isGuestAllowed: true,
+    accentColor: '#EC4899',
+  },
 ];
 
 export const ACHIEVEMENTS_DATA = [

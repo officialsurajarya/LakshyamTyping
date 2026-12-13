@@ -70,14 +70,14 @@ const HomePage = () => {
       <section className="tm-gradient-hero p-4 p-md-5 mb-4">
         <Row className="align-items-center g-4">
           <Col lg={7}>
-            <Badge bg="light" text="dark" className="mb-3 px-3 py-2 rounded-pill">
-              <Globe size={14} className="me-1" /> English + हिंदी (Devanagari) Platform
+            <Badge bg="warning" text="dark" className="mb-3 px-3 py-2 rounded-pill fw-semibold">
+              <Globe size={14} className="me-1" /> Lakshyam Typing • English + हिंदी
             </Badge>
             <h1 className="display-5 fw-bold mb-3">
-              Learn Typing. Play Games. Become Faster.
+              Type Faster • Learn Better • Improve Together
             </h1>
             <p className="lead opacity-90 mb-4">
-              Master touch typing across 10 structured English &amp; Hindi academy levels, 10 arcade
+              Master touch typing across 12 structured English &amp; Hindi academy levels, 10 arcade
               typing games, real-time analytics, and an AI tutor that targets your exact weak keys.
             </p>
             <div className="d-flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ const HomePage = () => {
                 >
                   <div>
                     <div className="fw-bold text-primary">English Typing Academy</div>
-                    <div className="small text-muted">10 Levels • QWERTY • A-Z, Shift, Numbers &amp; Pro</div>
+                    <div className="small text-muted">12 Levels • QWERTY • A-Z, Shift, Numbers &amp; Pro</div>
                   </div>
                   <ArrowRight size={18} className="text-primary" />
                 </Link>
@@ -116,7 +116,7 @@ const HomePage = () => {
                 >
                   <div>
                     <div className="fw-bold text-success font-hindi">हिंदी टाइपिंग अकादमी</div>
-                    <div className="small text-muted">10 Levels • स्वर, व्यंजन, मात्राएँ, संयुक्ताक्षर</div>
+                    <div className="small text-muted">12 Levels • स्वर, व्यंजन, मात्राएँ, संयुक्ताक्षर</div>
                   </div>
                   <ArrowRight size={18} className="text-success" />
                 </Link>

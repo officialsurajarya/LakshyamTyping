@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 const platformSettingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'default', unique: true },
-    appName: { type: String, default: 'TypeMaster' },
-    tagline: { type: String, default: 'Learn Typing. Play Games. Become Faster.' },
+    appName: { type: String, default: 'Lakshyam Typing' },
+    tagline: { type: String, default: 'Type Faster • Learn Better • Improve Together' },
     defaultLanguage: { type: String, enum: ['en', 'hi'], default: 'en' },
     maintenanceMode: { type: Boolean, default: false },
     allowRegistration: { type: Boolean, default: true },

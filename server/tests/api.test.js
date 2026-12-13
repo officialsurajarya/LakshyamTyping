@@ -55,20 +55,20 @@ describe('TypeMaster Full REST API Integration Tests', () => {
     expect(res.body.status).toBe('ok');
   });
 
-  it('Seeding is idempotent and contains 10 English + 10 Hindi lessons and 10 games', async () => {
+  it('Seeding is idempotent and contains 12 English + 12 Hindi lessons and 12 games', async () => {
     const rerun = await seedDatabase({ createDefaultAdmin: true });
-    expect(rerun.lessons).toBe(20);
-    expect(rerun.exercises).toBe(80);
-    expect(rerun.games).toBe(10);
+    expect(rerun.lessons).toBe(24);
+    expect(rerun.exercises).toBe(96);
+    expect(rerun.games).toBe(12);
 
     const enRes = await request(app).get('/api/lessons?language=en');
     const hiRes = await request(app).get('/api/lessons?language=hi');
     const gamesRes = await request(app).get('/api/games');
 
     expect(enRes.status).toBe(200);
-    expect(enRes.body.lessons).toHaveLength(10);
-    expect(hiRes.body.lessons).toHaveLength(10);
-    expect(gamesRes.body.games).toHaveLength(10);
+    expect(enRes.body.lessons).toHaveLength(12);
+    expect(hiRes.body.lessons).toHaveLength(12);
+    expect(gamesRes.body.games).toHaveLength(12);
 
     firstEnLessonId = enRes.body.lessons[0]._id;
   });

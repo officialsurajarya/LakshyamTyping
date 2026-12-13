@@ -15,10 +15,10 @@ const startServer = async () => {
       await seedDatabase();
     }
     app.listen(PORT, () => {
-      console.log(`TypeMaster API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+      console.log(`Lakshyam Typing API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
     });
   } catch (err) {
-    console.error('Failed to start TypeMaster server:', err.message);
+    console.error('Failed to start Lakshyam Typing server:', err.message);
     process.exit(1);
   }
 };

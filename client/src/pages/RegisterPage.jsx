@@ -4,6 +4,7 @@ import { Card, Form, Button, Alert } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { getGuestSummary } from '../utils/guestStorage.js';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 
 const RegisterPage = () => {
   const { register } = useAuth();
@@ -31,7 +32,7 @@ const RegisterPage = () => {
       showToast(
         res.importedCount > 0
           ? `Account created & ${res.importedCount} guest session(s) imported!`
-          : 'Welcome to TypeMaster!',
+          : 'Welcome to Lakshyam Typing!',
         'success'
       );
       navigate('/dashboard');
@@ -45,7 +46,7 @@ const RegisterPage = () => {
   return (
     <div className="d-flex justify-content-center py-4">
       <Card className="p-4 w-100" style={{ maxWidth: 480 }}>
-        <h3 className="mb-1">Create Your TypeMaster Account</h3>
+        <h3 className="mb-1">Create Your Lakshyam Typing Account</h3>
         <p className="text-muted small mb-3">
           Save your lessons, earn verified certificates, and unlock AI-powered weak-key coaching.
         </p>
@@ -119,6 +120,12 @@ const RegisterPage = () => {
             {submitting ? 'Creating Account...' : 'Create Free Account'}
           </Button>
         </Form>
+
+        <GoogleSignInButton
+          importGuest={importGuest}
+          onSuccess={(data) => navigate(data?.user?.role === 'admin' ? '/admin' : '/dashboard')}
+          onError={(msg) => setError(msg)}
+        />
 
         <div className="text-center small text-muted mt-3">
           Already have an account? <Link to="/login">Sign in</Link>

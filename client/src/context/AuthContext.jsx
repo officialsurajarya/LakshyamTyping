@@ -55,6 +55,17 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const googleLogin = async (credential, shouldImportGuest = true) => {
+    const { data } = await api.post('/auth/google', { credential });
+    localStorage.setItem('tm_auth_token', data.token);
+    setUser(data.user);
+    let importedCount = 0;
+    if (shouldImportGuest) {
+      importedCount = await importGuestIfPresent();
+    }
+    return { ...data, importedCount };
+  };
+
   const register = async (payload, shouldImportGuest = true) => {
     const { data } = await api.post('/auth/register', payload);
     localStorage.setItem('tm_auth_token', data.token);
@@ -89,6 +100,7 @@ export const AuthProvider = ({ children }) => {
         isAdmin: user?.role === 'admin',
         loading,
         login,
+        googleLogin,
         register,
         logout,
         refreshUser: fetchMe,

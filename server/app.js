@@ -70,13 +70,14 @@ export const createApp = () => {
     app.use('/api', apiLimiter);
     app.use('/api/auth/login', authLimiter);
     app.use('/api/auth/register', authLimiter);
+    app.use('/api/auth/google', authLimiter);
   }
 
   // Health check for Render & monitoring
   app.get('/api/health', (_req, res) => {
     res.json({
       success: true,
-      service: 'TypeMaster API',
+      service: 'Lakshyam Typing API',
       status: 'ok',
       timestamp: new Date().toISOString(),
     });

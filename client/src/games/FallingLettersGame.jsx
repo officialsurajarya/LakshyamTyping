@@ -4,7 +4,7 @@ import GameShell from './GameShell.jsx';
 import { soundFX } from '../utils/sound.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 
-const EN_LETTERS = 'asdfghjklqwertyuiopzxcvbnm'.split('');
+const EN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const HI_LETTERS = ['अ', 'आ', 'इ', 'ई', 'उ', 'क', 'ख', 'ग', 'च', 'त', 'द', 'न', 'प', 'म', 'र', 'ल', 'स', 'ह'];
 
 const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
@@ -19,8 +19,10 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
   const [inputVal, setInputVal] = useState('');
 
   const canvasRef = useRef(null);
+  const arenaRef = useRef(null);
   const orbsRef = useRef([]);
   const hitsRef = useRef(0);
+  const charsTypedRef = useRef(0);
   const missesRef = useRef(0);
   const scoreRef = useRef(0);
   const inputRef = useRef(null);
@@ -30,6 +32,7 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
   const startGame = () => {
     orbsRef.current = [];
     hitsRef.current = 0;
+    charsTypedRef.current = 0;
     missesRef.current = 0;
     scoreRef.current = 0;
     setScore(0);
@@ -60,17 +63,44 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
   // Canvas animation loop
   useEffect(() => {
     if (status !== 'playing') return undefined;
-    const speedBase = difficulty === 'easy' ? 1.1 : difficulty === 'medium' ? 1.7 : 2.4;
-    const spawnMs = difficulty === 'easy' ? 1200 : difficulty === 'medium' ? 850 : 620;
+    const speedBase = difficulty === 'easy' ? 0.28 : difficulty === 'medium' ? 0.44 : 0.65;
+    const spawnMs = difficulty === 'easy' ? 1500 : difficulty === 'medium' ? 1100 : 800;
+    const ORB_RADIUS = 26;
+
+    const syncCanvasSize = () => {
+      const canvas = canvasRef.current;
+      const arena = arenaRef.current;
+      if (!canvas || !arena) return;
+      const nextWidth = Math.max(320, Math.floor(arena.clientWidth));
+      const nextHeight = Math.max(280, Math.floor(arena.clientHeight));
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        for (const orb of orbsRef.current) {
+          orb.x = Math.min(Math.max(orb.x, ORB_RADIUS + 12), Math.max(ORB_RADIUS + 12, nextWidth - ORB_RADIUS - 12));
+        }
+      }
+    };
+
+    syncCanvasSize();
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined' && arenaRef.current) {
+      resizeObserver = new ResizeObserver(syncCanvasSize);
+      resizeObserver.observe(arenaRef.current);
+    }
+    window.addEventListener('resize', syncCanvasSize);
 
     const spawner = setInterval(() => {
       const char = pool[Math.floor(Math.random() * pool.length)];
+      const canvasWidth = canvasRef.current?.width || 900;
+      const minX = ORB_RADIUS + 16;
+      const maxX = Math.max(minX + 10, canvasWidth - ORB_RADIUS - 16);
       orbsRef.current.push({
         id: Math.random(),
         char,
-        x: 45 + Math.random() * 510,
-        y: 16,
-        vy: speedBase + Math.random() * 0.7,
+        x: minX + Math.random() * (maxX - minX),
+        y: ORB_RADIUS + 4,
+        vy: speedBase + Math.random() * 0.12,
         color: ['#2563EB', '#7C3AED', '#0EA5E9', '#16A34A', '#F59E0B'][
           Math.floor(Math.random() * 5)
         ],
@@ -78,7 +108,11 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
     }, spawnMs);
 
     let rafId;
-    const render = () => {
+    let lastTime = performance.now();
+    const render = (now) => {
+      const dt = Math.min(3, Math.max(0.2, (now - lastTime) / 16.67));
+      lastTime = now;
+
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
@@ -86,8 +120,8 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
 
         const nextOrbs = [];
         for (const orb of orbsRef.current) {
-          orb.y += orb.vy;
-          if (orb.y >= canvas.height - 20) {
+          orb.y += orb.vy * dt;
+          if (orb.y >= canvas.height - ORB_RADIUS) {
             missesRef.current += 1;
             soundFX.keyError(soundEnabled);
             setLives((lv) => {
@@ -98,17 +132,17 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
           }
           nextOrbs.push(orb);
 
-          // Draw orb
+          // Draw circular orb
           ctx.beginPath();
-          ctx.arc(orb.x, orb.y, 22, 0, Math.PI * 2);
+          ctx.arc(orb.x, orb.y, ORB_RADIUS, 0, Math.PI * 2);
           ctx.fillStyle = orb.color;
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
           ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 20px Inter, "Noto Sans Devanagari", sans-serif';
+          ctx.font = 'bold 21px Inter, "Noto Sans Devanagari", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(orb.char.toUpperCase(), orb.x, orb.y);
@@ -122,6 +156,8 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
     return () => {
       clearInterval(spawner);
       cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', syncCanvasSize);
     };
   }, [status, difficulty, pool, soundEnabled]);
 
@@ -129,7 +165,7 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
     if (status === 'over' && !finalStats) {
       const total = hitsRef.current + missesRef.current;
       const accuracy = total > 0 ? Math.round((hitsRef.current / total) * 100) : 100;
-      const wpm = Math.round((hitsRef.current / 5) * 10) / 10;
+      const wpm = Math.round((charsTypedRef.current / 5) * 10) / 10;
       const payload = {
         gameSlug: gameMeta.slug,
         language,
@@ -163,11 +199,14 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
     if (matchIdx !== -1) {
       orbsRef.current.splice(matchIdx, 1);
       hitsRef.current += 1;
+      charsTypedRef.current += 1;
       scoreRef.current += 25;
       setScore(scoreRef.current);
       soundFX.wordPop(soundEnabled);
     } else {
       missesRef.current += 1;
+      scoreRef.current = Math.max(0, scoreRef.current - 10);
+      setScore(scoreRef.current);
       soundFX.keyError(soundEnabled);
     }
   };
@@ -199,26 +238,34 @@ const FallingLettersGame = ({ gameMeta, onGameEnd }) => {
       onRestart={startGame}
       finalStats={finalStats}
     >
-      <div className="tm-game-arena p-3 text-center">
-        <canvas
-          ref={canvasRef}
-          width={600}
-          height={320}
-          className="w-100"
-          style={{ maxWidth: 600, background: 'rgba(15,23,42,0.45)', borderRadius: 12 }}
-        />
-        <div className="mt-2 d-flex justify-content-center">
-          <input
-            ref={inputRef}
-            type="text"
-            className="form-control text-center"
-            style={{ maxWidth: 260 }}
-            value={inputVal}
-            onChange={handleInput}
-            placeholder="Type falling letters..."
-            autoFocus
+      <div
+        className="tm-game-arena p-3 text-center position-relative"
+        onClick={() => inputRef.current?.focus()}
+        style={{ cursor: 'text' }}
+      >
+        <div
+          ref={arenaRef}
+          style={{
+            width: '100%',
+            height: 'clamp(340px, 60vh, 640px)',
+            background: 'rgba(15,23,42,0.45)',
+            borderRadius: 12,
+            overflow: 'hidden',
+          }}
+        >
+          <canvas
+            ref={canvasRef}
+            className="d-block w-100 h-100"
           />
         </div>
+        <input
+          ref={inputRef}
+          type="text"
+          className="tm-keylane-hidden-input"
+          value={inputVal}
+          onChange={handleInput}
+          autoFocus
+        />
       </div>
     </GameShell>
   );

@@ -188,12 +188,12 @@ const DashboardPage = () => {
               <div className="d-flex justify-content-between small mb-1">
                 <span className="fw-semibold">English Typing Academy</span>
                 <span>
-                  {overview?.englishProgress?.lessonsCompleted || 0}/10 levels • Best:{' '}
+                  {overview?.englishProgress?.lessonsCompleted || 0}/12 levels • Best:{' '}
                   <strong>{stats.bestEnglishWPM || 0} WPM</strong>
                 </span>
               </div>
               <ProgressBar
-                now={((overview?.englishProgress?.lessonsCompleted || 0) / 10) * 100}
+                now={((overview?.englishProgress?.lessonsCompleted || 0) / 12) * 100}
                 variant="primary"
                 style={{ height: 10 }}
               />
@@ -202,12 +202,12 @@ const DashboardPage = () => {
               <div className="d-flex justify-content-between small mb-1">
                 <span className="fw-semibold font-hindi">हिंदी टाइपिंग अकादमी</span>
                 <span>
-                  {overview?.hindiProgress?.lessonsCompleted || 0}/10 levels • Best:{' '}
+                  {overview?.hindiProgress?.lessonsCompleted || 0}/12 levels • Best:{' '}
                   <strong>{stats.bestHindiWPM || 0} WPM</strong>
                 </span>
               </div>
               <ProgressBar
-                now={((overview?.hindiProgress?.lessonsCompleted || 0) / 10) * 100}
+                now={((overview?.hindiProgress?.lessonsCompleted || 0) / 12) * 100}
                 variant="success"
                 style={{ height: 10 }}
               />
@@ -221,9 +221,6 @@ const DashboardPage = () => {
               <h5 className="mb-0">
                 <Flame size={18} className="text-warning me-1" /> Daily Missions
               </h5>
-              <Link to="/challenges" className="small text-decoration-none">
-                View All
-              </Link>
             </div>
             {overview?.dailyMissions?.length ? (
               overview.dailyMissions.map((m) => (
@@ -286,9 +283,6 @@ const DashboardPage = () => {
               <h5 className="mb-0">
                 <Award size={18} className="text-warning me-1" /> Recent Achievements
               </h5>
-              <Link to="/achievements" className="small text-decoration-none">
-                All Badges
-              </Link>
             </div>
             {overview?.recentAchievements?.length ? (
               overview.recentAchievements.map((ua) => (

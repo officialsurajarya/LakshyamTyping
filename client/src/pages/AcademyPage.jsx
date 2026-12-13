@@ -32,7 +32,7 @@ const AcademyPage = () => {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
           <h2 className="mb-1">
-            {typingLanguage === 'hi' ? 'हिंदी टाइपिंग अकादमी (10 स्तर)' : 'English Typing Academy (10 Levels)'}
+            {typingLanguage === 'hi' ? 'हिंदी टाइपिंग अकादमी (12 स्तर)' : 'English Typing Academy (12 Levels)'}
           </h2>
           <p className="text-muted small mb-0">
             {typingLanguage === 'hi'
@@ -46,14 +46,14 @@ const AcademyPage = () => {
             variant={typingLanguage === 'en' ? 'primary' : 'outline-primary'}
             onClick={() => setTypingLanguage('en')}
           >
-            English Track (10)
+            English Track (12)
           </Button>
           <Button
             variant={typingLanguage === 'hi' ? 'primary' : 'outline-primary'}
             onClick={() => setTypingLanguage('hi')}
             className="font-hindi"
           >
-            हिन्दी ट्रैक (10)
+            हिन्दी ट्रैक (12)
           </Button>
         </ButtonGroup>
       </div>

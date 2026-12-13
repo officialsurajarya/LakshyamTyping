@@ -43,7 +43,7 @@ describe('Unicode & Devanagari Grapheme Engine Tests', () => {
   });
 });
 
-describe('TypeMaster React Component Tests', () => {
+describe('Lakshyam Typing React Component Tests', () => {
   it('renders HomePage hero and bilingual tracks', () => {
     render(
       <ThemeProvider>
@@ -54,7 +54,7 @@ describe('TypeMaster React Component Tests', () => {
         </AuthProvider>
       </ThemeProvider>
     );
-    expect(screen.getByText(/Learn Typing\. Play Games\. Become Faster\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Type Faster • Learn Better • Improve Together/i)).toBeInTheDocument();
     expect(screen.getByText(/English Typing Academy/i)).toBeInTheDocument();
     expect(screen.getByText(/हिंदी टाइपिंग अकादमी/i)).toBeInTheDocument();
   });
@@ -81,8 +81,8 @@ describe('TypeMaster React Component Tests', () => {
     expect(screen.getByText(/Hindi InScript Reference Map/i)).toBeInTheDocument();
   });
 
-  it('registers all 10 distinct playable game engines', () => {
-    expect(FALLBACK_GAMES_CATALOG).toHaveLength(10);
-    expect(Object.keys(GAME_COMPONENTS)).toHaveLength(10);
+  it('registers all 12 distinct playable game engines', () => {
+    expect(FALLBACK_GAMES_CATALOG).toHaveLength(12);
+    expect(Object.keys(GAME_COMPONENTS)).toHaveLength(12);
   });
 });

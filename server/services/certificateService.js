@@ -22,10 +22,10 @@ export const checkCertificateEligibility = async (user) => {
     {
       type: 'english_academy',
       title: 'English Typing Academy Graduate',
-      requirement: 'Complete all 10 English Academy levels',
+      requirement: 'Complete all 12 English Academy levels',
       language: 'en',
-      eligible: enCompleted >= 10,
-      progress: `${enCompleted}/10 lessons`,
+      eligible: enCompleted >= 12,
+      progress: `${enCompleted}/12 lessons`,
       verifiedWPM: bestEn?.wpm || user.stats.bestEnglishWPM || 0,
       verifiedAccuracy: bestEn?.accuracy || user.stats.averageAccuracy || 0,
       issued: issuedTypes.has('english_academy'),
@@ -33,10 +33,10 @@ export const checkCertificateEligibility = async (user) => {
     {
       type: 'hindi_academy',
       title: 'Hindi Typing Academy Graduate',
-      requirement: 'Complete all 10 Hindi Academy levels',
+      requirement: 'Complete all 12 Hindi Academy levels',
       language: 'hi',
-      eligible: hiCompleted >= 10,
-      progress: `${hiCompleted}/10 lessons`,
+      eligible: hiCompleted >= 12,
+      progress: `${hiCompleted}/12 lessons`,
       verifiedWPM: bestHi?.wpm || user.stats.bestHindiWPM || 0,
       verifiedAccuracy: bestHi?.accuracy || user.stats.averageAccuracy || 0,
       issued: issuedTypes.has('hindi_academy'),
@@ -44,10 +44,10 @@ export const checkCertificateEligibility = async (user) => {
     {
       type: 'all_lessons',
       title: 'Bilingual Typing Master',
-      requirement: 'Complete all 10 English and all 10 Hindi levels',
+      requirement: 'Complete all 12 English and all 12 Hindi levels',
       language: 'bilingual',
-      eligible: enCompleted >= 10 && hiCompleted >= 10,
-      progress: `${enCompleted + hiCompleted}/20 lessons`,
+      eligible: enCompleted >= 12 && hiCompleted >= 12,
+      progress: `${enCompleted + hiCompleted}/24 lessons`,
       verifiedWPM: bestAny?.wpm || user.stats.bestWPM || 0,
       verifiedAccuracy: bestAny?.accuracy || user.stats.averageAccuracy || 0,
       issued: issuedTypes.has('all_lessons'),
@@ -97,7 +97,7 @@ export const issueVerifiedCertificate = async (user, type) => {
     recipientName: user.displayName,
     type,
     title: target.title,
-    achievementText: `Successfully satisfied all verified performance requirements for ${target.title} on TypeMaster.`,
+    achievementText: `Successfully satisfied all verified performance requirements for ${target.title} on Lakshyam Typing.`,
     language: target.language,
     verifiedWPM: Math.round(target.verifiedWPM * 10) / 10,
     verifiedAccuracy: Math.round(target.verifiedAccuracy * 10) / 10,
@@ -127,7 +127,7 @@ export const streamCertificatePDF = (cert, res) => {
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader(
     'Content-Disposition',
-    `attachment; filename="TypeMaster-Certificate-${cert.certificateId}.pdf"`
+    `attachment; filename="LakshyamTyping-Certificate-${cert.certificateId}.pdf"`
   );
 
   doc.pipe(res);
@@ -135,22 +135,22 @@ export const streamCertificatePDF = (cert, res) => {
   const w = doc.page.width;
   const h = doc.page.height;
 
-  // Outer & inner decorative borders
-  doc.rect(24, 24, w - 48, h - 48).lineWidth(4).stroke('#2563EB');
-  doc.rect(34, 34, w - 68, h - 68).lineWidth(1.5).stroke('#7C3AED');
+  // Outer & inner decorative borders (Navy Blue + Golden Yellow)
+  doc.rect(24, 24, w - 48, h - 48).lineWidth(4).stroke('#0B1F4D');
+  doc.rect(34, 34, w - 68, h - 68).lineWidth(1.5).stroke('#F59E0B');
 
   // Header brand
   doc
     .font('Helvetica-Bold')
     .fontSize(26)
-    .fillColor('#2563EB')
-    .text('TypeMaster', 0, 72, { align: 'center' });
+    .fillColor('#1D4ED8')
+    .text('Lakshyam Typing', 0, 72, { align: 'center' });
 
   doc
     .font('Helvetica')
     .fontSize(11)
     .fillColor('#64748B')
-    .text('BILINGUAL TYPING ACADEMY  •  LEARN TYPING. PLAY GAMES. BECOME FASTER.', 0, 104, {
+    .text('BILINGUAL TYPING ACADEMY  •  TYPE FASTER • LEARN BETTER • IMPROVE TOGETHER', 0, 104, {
       align: 'center',
     });
 
@@ -240,7 +240,7 @@ export const streamCertificatePDF = (cert, res) => {
     .font('Helvetica-Bold')
     .fontSize(11)
     .fillColor('#101827')
-    .text('TypeMaster Verification Board', w - 260, h - 78, { width: 200, align: 'right' });
+    .text('Lakshyam Typing Verification Board', w - 260, h - 78, { width: 200, align: 'right' });
 
   doc.end();
 };

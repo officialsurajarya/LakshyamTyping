@@ -6,7 +6,7 @@ import { compareUnicodeInput } from '../utils/grapheme.js';
 import { soundFX } from '../utils/sound.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 
-const BOT_SPEEDS = { easy: 25, medium: 45, hard: 68 };
+const BOT_SPEEDS = { easy: 18, medium: 34, hard: 52 };
 
 const TypeRacerGame = ({ gameMeta, onGameEnd }) => {
   const { soundEnabled, typingLanguage } = useTheme();

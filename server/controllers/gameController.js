@@ -172,7 +172,7 @@ export const getGameLeaderboard = async (req, res, next) => {
         },
       },
       { $unwind: '$user' },
-      { $match: { 'user.isSuspended': { $ne: true } } },
+      { $match: { 'user.isSuspended': { $ne: true }, 'user.role': { $ne: 'admin' } } },
       {
         $project: {
           _id: 0,

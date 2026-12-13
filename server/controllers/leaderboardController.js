@@ -12,7 +12,11 @@ export const getLeaderboard = async (req, res, next) => {
     else if (category === 'hindi' || language === 'hi') sortField = { 'stats.bestHindiWPM': -1 };
     else if (category === 'english' || language === 'en') sortField = { 'stats.bestEnglishWPM': -1 };
 
-    const users = await User.find({ isSuspended: false, 'stats.totalTests': { $gte: 0 } })
+    const users = await User.find({
+      isSuspended: false,
+      role: { $ne: 'admin' },
+      'stats.totalTests': { $gte: 0 },
+    })
       .select('username displayName avatarColor stats createdAt')
       .sort(sortField)
       .limit(limit)
@@ -77,7 +81,7 @@ const getPeriodicLeaderboard = async (days, periodLabel, req, res, next) => {
         },
       },
       { $unwind: '$user' },
-      { $match: { 'user.isSuspended': { $ne: true } } },
+      { $match: { 'user.isSuspended': { $ne: true }, 'user.role': { $ne: 'admin' } } },
       {
         $project: {
           _id: 0,

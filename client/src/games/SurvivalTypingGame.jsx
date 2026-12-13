@@ -43,8 +43,8 @@ const SurvivalTypingGame = ({ gameMeta, onGameEnd }) => {
 
   useEffect(() => {
     if (status !== 'playing') return undefined;
-    const baseDrain = difficulty === 'easy' ? 2.2 : difficulty === 'medium' ? 3.2 : 4.2;
-    const drain = baseDrain + (wave - 1) * 0.55;
+    const baseDrain = difficulty === 'easy' ? 1.1 : difficulty === 'medium' ? 1.7 : 2.4;
+    const drain = baseDrain + (wave - 1) * 0.25;
 
     const tick = setInterval(() => {
       setFuse((prev) => {

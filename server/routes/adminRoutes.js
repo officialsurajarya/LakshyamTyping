@@ -3,13 +3,21 @@ import {
   getAdminDashboard,
   getAdminUsers,
   updateAdminUser,
+  deleteAdminUser,
   getAdminAnalytics,
   adminLessons,
   adminExercises,
   adminGames,
   adminAchievements,
   adminChallenges,
+  listAnnouncements,
   createAnnouncement,
+  deleteAnnouncement,
+  listAdminCertificates,
+  issueAdminCertificate,
+  deleteAdminCertificate,
+  getAdminLeaderboard,
+  resetUserLeaderboardStats,
   getSettings,
   updateSettings,
 } from '../controllers/adminController.js';
@@ -22,6 +30,7 @@ router.use(protect, requireAdmin);
 router.get('/dashboard', getAdminDashboard);
 router.get('/users', getAdminUsers);
 router.put('/users/:id', updateAdminUser);
+router.delete('/users/:id', deleteAdminUser);
 router.get('/analytics', getAdminAnalytics);
 
 router.get('/lessons', adminLessons.list);
@@ -49,7 +58,17 @@ router.post('/challenges', adminChallenges.create);
 router.put('/challenges/:id', adminChallenges.update);
 router.delete('/challenges/:id', adminChallenges.remove);
 
+router.get('/announcements', listAnnouncements);
 router.post('/announcements', createAnnouncement);
+router.delete('/announcements/:id', deleteAnnouncement);
+
+router.get('/certificates', listAdminCertificates);
+router.post('/certificates', issueAdminCertificate);
+router.delete('/certificates/:id', deleteAdminCertificate);
+
+router.get('/leaderboard', getAdminLeaderboard);
+router.post('/leaderboard/:userId/reset', resetUserLeaderboardStats);
+
 router.get('/settings', getSettings);
 router.put('/settings', updateSettings);
 

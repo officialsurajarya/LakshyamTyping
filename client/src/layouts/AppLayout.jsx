@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Badge, Toast, ToastContainer } from 'react-bootstrap';
 import {
   Home,
@@ -32,18 +32,33 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/academy', label: 'Typing Academy', icon: GraduationCap },
-  { to: '/practice', label: 'Typing Practice', icon: Keyboard },
-  { to: '/test', label: 'Speed Test', icon: Timer },
+  { to: '/practice', label: 'Practice & Speed Test', icon: Timer },
   { to: '/games', label: 'Game Zone', icon: Gamepad2 },
   { to: '/ai-tutor', label: 'AI Smart Tutor', icon: Brain },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/achievements', label: 'Achievements', icon: Medal },
-  { to: '/challenges', label: 'Daily Challenges', icon: Flame },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/certificates', label: 'Certificates', icon: Award },
   { to: '/keyboard-center', label: 'Keyboard Center', icon: Keyboard },
   { to: '/profile', label: 'Profile & Settings', icon: Settings },
 ];
+
+const ROUTE_TITLES = {
+  '/': 'Lakshyam Typing — Type Faster • Learn Better • Improve Together',
+  '/dashboard': 'Dashboard | Lakshyam Typing',
+  '/academy': 'Typing Academy | Lakshyam Typing',
+  '/practice': 'Practice & Speed Test | Lakshyam Typing',
+  '/test': 'Practice & Speed Test | Lakshyam Typing',
+  '/games': 'Game Zone | Lakshyam Typing',
+  '/ai-tutor': 'AI Smart Tutor | Lakshyam Typing',
+  '/analytics': 'Analytics | Lakshyam Typing',
+  '/leaderboard': 'Leaderboard | Lakshyam Typing',
+  '/certificates': 'Certificates | Lakshyam Typing',
+  '/keyboard-center': 'Keyboard Center | Lakshyam Typing',
+  '/profile': 'Profile & Settings | Lakshyam Typing',
+  '/login': 'Sign In | Lakshyam Typing',
+  '/register': 'Create Account | Lakshyam Typing',
+  '/admin': 'Admin Control Center | Lakshyam Typing',
+};
 
 const AppLayout = ({ children }) => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -59,6 +74,20 @@ const AppLayout = ({ children }) => {
   } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const exact = ROUTE_TITLES[location.pathname];
+    if (exact) {
+      document.title = exact;
+    } else if (location.pathname.startsWith('/academy/')) {
+      document.title = 'Lesson Practice | Lakshyam Typing';
+    } else if (location.pathname.startsWith('/games/')) {
+      document.title = 'Play Typing Game | Lakshyam Typing';
+    } else {
+      document.title = 'Lakshyam Typing — Type Faster • Learn Better • Improve Together';
+    }
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -71,20 +100,16 @@ const AppLayout = ({ children }) => {
       <aside className={`tm-sidebar p-3 ${sidebarOpen ? 'open' : ''}`}>
         <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
-            <div
-              className="d-flex align-items-center justify-content-center rounded-3 text-white fw-bold"
-              style={{
-                width: 36,
-                height: 36,
-                background: 'linear-gradient(135deg, #2563EB, #7C3AED)',
-              }}
-            >
-              TM
-            </div>
+            <img
+              src="/lakshyam-logo.jpg"
+              alt="Lakshyam Typing"
+              className="rounded-3 object-fit-cover border"
+              style={{ width: 40, height: 40 }}
+            />
             <div>
-              <div className="fw-bold tm-heading text-body lh-1">TypeMaster</div>
-              <small className="text-muted" style={{ fontSize: '0.7rem' }}>
-                Bilingual Academy
+              <div className="fw-bold tm-heading text-body lh-1">Lakshyam Typing</div>
+              <small className="text-muted" style={{ fontSize: '0.68rem' }}>
+                Type Faster • Learn Better
               </small>
             </div>
           </Link>
@@ -180,8 +205,8 @@ const AppLayout = ({ children }) => {
             >
               <Menu size={18} />
             </Button>
-            <span className="small text-muted d-none sm-inline d-md-inline">
-              Learn Typing. Play Games. Become Faster.
+            <span className="small text-muted d-none sm-inline d-md-inline fw-medium">
+              Type Faster • Learn Better • Improve Together
             </span>
           </div>
 
@@ -224,6 +249,26 @@ const AppLayout = ({ children }) => {
         </header>
 
         <main className="p-3 p-md-4 flex-grow-1">{children}</main>
+
+        {/* Simple Brand & Developer Copyright Footer */}
+        <footer className="border-top px-3 px-md-4 py-2 mt-auto">
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+            <div>
+              © {new Date().getFullYear()} <strong className="text-body">Lakshyam Typing</strong>
+            </div>
+            <div>
+              Developed by:{' '}
+              <a
+                href="https://officialsurajarya.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fw-semibold text-decoration-none"
+              >
+                Suraj Arya
+              </a>
+            </div>
+          </div>
+        </footer>
       </div>
 
       {/* Global Toast Container */}

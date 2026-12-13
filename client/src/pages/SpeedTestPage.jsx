@@ -1,25 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Button, ButtonGroup, Badge } from 'react-bootstrap';
+import { Shuffle } from 'lucide-react';
 import TypingEngine from '../typing-engine/TypingEngine.jsx';
-import { PRACTICE_DATASETS } from '../utils/datasets.js';
+import FullscreenTypingWrapper, {
+  requestBrowserFullscreen,
+  exitBrowserFullscreen,
+} from '../components/FullscreenTypingWrapper.jsx';
+import { pickRandomParagraph } from '../utils/datasets.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import { saveGuestTypingResult } from '../utils/guestStorage.js';
 
 const DURATIONS = [15, 30, 60, 120, 300, 600];
+const LEVELS = [
+  { key: 'easy', label: 'Easy' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'hard', label: 'Hard' },
+];
 
 const SpeedTestPage = () => {
   const { typingLanguage, setTypingLanguage, showToast } = useTheme();
   const { isAuthenticated, updateUserState } = useAuth();
-  const [duration, setDuration] = useState(60);
-  const [idx, setIdx] = useState(0);
 
-  const passages = PRACTICE_DATASETS[typingLanguage].paragraphs;
-  const testText = `${passages[idx % passages.length]} ${passages[(idx + 1) % passages.length]}`;
+  const [isFullscreen, setIsFullscreen] = useState(true);
+  const [duration, setDuration] = useState(60);
+  const [level, setLevel] = useState('easy');
+  const [paragraphState, setParagraphState] = useState(() =>
+    pickRandomParagraph(typingLanguage, 'easy', -1)
+  );
+
+  const loadNewTestParagraph = useCallback(
+    (lang = typingLanguage, lvl = level) => {
+      setParagraphState((prev) => pickRandomParagraph(lang, lvl, prev.index));
+    },
+    [typingLanguage, level]
+  );
+
+  useEffect(() => {
+    setParagraphState((prev) => pickRandomParagraph(typingLanguage, level, prev.index));
+  }, [typingLanguage, level]);
+
+  const handleToggleFullscreen = () => {
+    setIsFullscreen((prev) => {
+      if (prev) exitBrowserFullscreen();
+      else requestBrowserFullscreen();
+      return !prev;
+    });
+  };
 
   const handleComplete = async (metrics) => {
-    const payload = { ...metrics, mode: 'test', practiceSubMode: `${duration}s_speed_test` };
+    const payload = {
+      ...metrics,
+      mode: 'test',
+      practiceSubMode: `${duration}s_${level}_speed_test`,
+    };
     if (isAuthenticated) {
       try {
         const { data } = await api.post('/typing/results', payload);
@@ -38,17 +73,24 @@ const SpeedTestPage = () => {
   };
 
   return (
-    <div>
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-          <h2 className="mb-1">Official Typing Speed Test</h2>
-          <p className="text-muted small mb-0">
-            Standard WPM = (Correct Characters ÷ 5) ÷ Elapsed Minutes. Verified results count toward
-            Leaderboards &amp; Certificates.
-          </p>
-        </div>
+    <FullscreenTypingWrapper
+      isFullscreen={isFullscreen}
+      onFullscreenChange={setIsFullscreen}
+      title="Official Typing Speed Test"
+      toolbar={
+        <>
+          <ButtonGroup size="sm">
+            {LEVELS.map((l) => (
+              <Button
+                key={l.key}
+                variant={level === l.key ? 'warning' : 'outline-secondary'}
+                onClick={() => setLevel(l.key)}
+              >
+                {l.label}
+              </Button>
+            ))}
+          </ButtonGroup>
 
-        <div className="d-flex gap-2 flex-wrap">
           <ButtonGroup size="sm">
             {DURATIONS.map((sec) => (
               <Button
@@ -66,7 +108,7 @@ const SpeedTestPage = () => {
               variant={typingLanguage === 'en' ? 'primary' : 'outline-secondary'}
               onClick={() => setTypingLanguage('en')}
             >
-              English
+              EN
             </Button>
             <Button
               variant={typingLanguage === 'hi' ? 'primary' : 'outline-secondary'}
@@ -76,25 +118,47 @@ const SpeedTestPage = () => {
               हिंदी
             </Button>
           </ButtonGroup>
-        </div>
-      </div>
 
+          <Button
+            size="sm"
+            variant="outline-primary"
+            onClick={() => loadNewTestParagraph()}
+            className="d-flex align-items-center gap-1"
+          >
+            <Shuffle size={14} /> New Paragraph
+          </Button>
+        </>
+      }
+    >
       <Card className="p-4">
-        <div className="mb-2 d-flex justify-content-between align-items-center">
-          <Badge bg="primary">Countdown: {duration < 60 ? `${duration}s` : `${duration / 60} min`}</Badge>
-          <span className="small text-muted">Timer begins on your first keystroke</span>
+        <div className="mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div className="d-flex align-items-center gap-2">
+            <Badge bg="primary">
+              Countdown: {duration < 60 ? `${duration}s` : `${duration / 60} min`}
+            </Badge>
+            <Badge bg="warning" text="dark" className="text-capitalize">
+              {level} Paragraph
+            </Badge>
+          </div>
+          <span className="small text-muted">
+            Randomly picked from 50 paragraphs • Timer begins on your first keystroke
+          </span>
         </div>
         <TypingEngine
-          text={testText}
+          text={paragraphState.text}
           language={typingLanguage}
           countdownSeconds={duration}
           autoShowKeyboard={false}
+          embeddedFullscreen
+          externalFullscreen={isFullscreen}
+          onExternalFullscreenToggle={handleToggleFullscreen}
+          onContinuePassage={() => loadNewTestParagraph()}
           onComplete={handleComplete}
-          nextLabel="New Speed Test"
-          onNext={() => setIdx((i) => i + 1)}
+          nextLabel="New Random Speed Test"
+          onNext={() => loadNewTestParagraph()}
         />
       </Card>
-    </div>
+    </FullscreenTypingWrapper>
   );
 };
 

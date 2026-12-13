@@ -13,13 +13,10 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
 const AcademyPage = lazy(() => import('./pages/AcademyPage.jsx'));
 const LessonDetailPage = lazy(() => import('./pages/LessonDetailPage.jsx'));
 const PracticePage = lazy(() => import('./pages/PracticePage.jsx'));
-const SpeedTestPage = lazy(() => import('./pages/SpeedTestPage.jsx'));
 const GamesPage = lazy(() => import('./pages/GamesPage.jsx'));
 const GamePlayPage = lazy(() => import('./pages/GamePlayPage.jsx'));
 const AITutorPage = lazy(() => import('./pages/AITutorPage.jsx'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
-const AchievementsPage = lazy(() => import('./pages/AchievementsPage.jsx'));
-const ChallengesPage = lazy(() => import('./pages/ChallengesPage.jsx'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage.jsx'));
 const CertificatesPage = lazy(() => import('./pages/CertificatesPage.jsx'));
 const KeyboardCenterPage = lazy(() => import('./pages/KeyboardCenterPage.jsx'));
@@ -47,13 +44,11 @@ const App = () => {
                 <Route path="/academy" element={<AcademyPage />} />
                 <Route path="/academy/:slug" element={<LessonDetailPage />} />
                 <Route path="/practice" element={<PracticePage />} />
-                <Route path="/test" element={<SpeedTestPage />} />
+                <Route path="/test" element={<PracticePage initialSessionType="test" />} />
                 <Route path="/games" element={<GamesPage />} />
                 <Route path="/games/:slug" element={<GamePlayPage />} />
                 <Route path="/ai-tutor" element={<AITutorPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
-                <Route path="/achievements" element={<AchievementsPage />} />
-                <Route path="/challenges" element={<ChallengesPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/certificates" element={<CertificatesPage />} />
                 <Route path="/keyboard-center" element={<KeyboardCenterPage />} />
