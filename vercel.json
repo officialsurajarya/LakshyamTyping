@@ -3,6 +3,17 @@
   "installCommand": "npm install --include=dev",
   "buildCommand": "npm --workspace=client run build",
   "outputDirectory": "client/dist",
+  "services": {
+    "client": {
+      "root": "client",
+      "framework": "vite"
+    },
+    "typemaster-api": {
+      "root": "server",
+      "framework": "express",
+      "buildCommand": "npm install"
+    }
+  },
   "functions": {
     "api/index.mjs": {
       "maxDuration": 30
@@ -11,11 +22,15 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.mjs"
+      "destination": {
+        "service": "typemaster-api"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": {
+        "service": "client"
+      }
     }
   ]
 }
