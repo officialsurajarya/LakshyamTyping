@@ -44,6 +44,7 @@ const NAV_ITEMS = [
 
 const ROUTE_TITLES = {
   '/': 'Lakshyam Typing — Type Faster • Learn Better • Improve Together',
+  '/home': 'Lakshyam Typing — Type Faster • Learn Better • Improve Together',
   '/dashboard': 'Dashboard | Lakshyam Typing',
   '/academy': 'Typing Academy | Lakshyam Typing',
   '/practice': 'Practice & Speed Test | Lakshyam Typing',
@@ -99,7 +100,7 @@ const AppLayout = ({ children }) => {
       {/* Sidebar */}
       <aside className={`tm-sidebar p-3 ${sidebarOpen ? 'open' : ''}`}>
         <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-          <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
+          <Link to={isAuthenticated ? '/home' : '/'} className="text-decoration-none d-flex align-items-center gap-2">
             <img
               src={`${import.meta.env.BASE_URL}lakshyam-logo.jpg`}
               alt="Lakshyam Typing"
@@ -127,11 +128,12 @@ const AppLayout = ({ children }) => {
         <nav className="flex-grow-1" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const targetPath = item.to === '/' && isAuthenticated ? '/home' : item.to;
             return (
               <NavLink
                 key={item.to}
-                to={item.to}
-                end={item.to === '/'}
+                to={targetPath}
+                end={targetPath === '/' || targetPath === '/home'}
                 className={({ isActive }) => `tm-nav-link ${isActive ? 'active' : ''}`}
                 onClick={() => setSidebarOpen(false)}
               >
