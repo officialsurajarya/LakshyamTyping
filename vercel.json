@@ -6,18 +6,19 @@
       "framework": "vite",
       "installCommand": "npm install --include=dev",
       "buildCommand": "npm run build",
-      "outputDirectory": "dist"
+      "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "typemaster-api": {
       "root": "server",
       "framework": "express",
       "installCommand": "npm install",
-      "buildCommand": "npm install",
-      "functions": {
-        "api/index.mjs": {
-          "maxDuration": 30
-        }
-      }
+      "buildCommand": "npm install"
     }
   },
   "rewrites": [
